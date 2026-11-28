@@ -193,14 +193,14 @@ export function recoverFromFaultySignatures(
   faultySignatures: Int32Array[],
   challenges: Int32Array[],
   params: typeof ML_DSA_PARAMS,
-): { recovered: Int32Array; confidence: number[] } {
+): { recovered: Int32Array; proximity: number[] } {
   if (faultySignatures.length === 0 || faultySignatures.length !== challenges.length) {
     throw new Error('Faulty signatures and challenges must have the same non-zero length');
   }
 
   const width = faultySignatures[0]?.length ?? N;
   const recovered = new Int32Array(width);
-  const confidence = new Array<number>(width).fill(0);
+  const proximity = new Array<number>(width).fill(0);
 
   for (let coeffIndex = 0; coeffIndex < width; coeffIndex += 1) {
     let weightedSum = 0;
@@ -220,8 +220,10 @@ export function recoverFromFaultySignatures(
     const rounded = clamp(Math.round(estimate), -params.eta, params.eta);
     recovered[coeffIndex] = rounded;
     const residual = Math.abs(estimate - rounded);
-    confidence[coeffIndex] = Math.max(0, Math.min(1, 1 - residual / (params.eta + 0.5)));
+    // A geometric score for this toy estimator, not a calibrated probability
+    // that the coefficient is correct.
+    proximity[coeffIndex] = Math.max(0, Math.min(1, 1 - residual / (params.eta + 0.5)));
   }
 
-  return { recovered, confidence };
+  return { recovered, proximity };
 }

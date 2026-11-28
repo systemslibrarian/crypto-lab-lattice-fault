@@ -185,7 +185,7 @@ app.innerHTML = `
           <dt>Butterfly</dt>
           <dd>One arithmetic step of the NTT: given two numbers <code>a</code> and <code>b</code> and a twiddle <code>w</code>, compute <code>a + w·b</code> and <code>a − w·b</code>. The transform is just thousands of butterflies.</dd>
           <dt>Hamming weight</dt>
-          <dd>The number of 1-bits in a value. A chip draws roughly <em>more current when it moves more 1-bits</em> — so power consumption tracks the Hamming weight of the data on the bus.</dd>
+          <dd>The number of 1-bits in a value. This page counts the bits in the unsigned magnitude of each toy intermediate. That is a synthetic Hamming-weight model, not measured register or bus leakage; Hamming distance would instead count bit transitions.</dd>
           <dt>Side-channel</dt>
           <dd>Information that leaks through a physical channel (power, time, EM) rather than the algorithm's output. Here we <em>read the power draw</em> to guess the secret coefficient that shaped it.</dd>
         </dl>
@@ -226,7 +226,7 @@ app.innerHTML = `
         </div>
       </div>
 
-      <canvas id="trace-canvas" width="600" height="220" tabindex="0" role="img" aria-label="Simulated power traces for ML-KEM NTT leakage. Focus and use the arrow keys to read each sample."></canvas>
+      <canvas id="trace-canvas" width="600" height="220" tabindex="0" role="img" aria-label="Synthetic power traces for a pedagogical NTT leakage model. Focus and use the arrow keys to read each sample."></canvas>
       <figcaption class="chart-legend">
         <span class="axes">X: NTT sample index &nbsp;·&nbsp; Y: simulated power (Hamming weight + noise)</span>
         <span class="swatch" style="--c:#00ff66">first 5 power traces — one per ciphertext</span>
@@ -256,20 +256,25 @@ app.innerHTML = `
           <span class="swatch swatch-dash" style="--c:#7fd0ff">noise floor (best wrong guess)</span>
         </figcaption>
         <p class="small-text honesty-note">
-          <strong>Honest caveat:</strong> real single-trace NTT SCA does not read a full 0–3328 coefficient
-          from one sample point. It correlates a leakage model over <em>many time samples</em> of the trace,
-          and typically recovers a few key bits per butterfly before combining them. This exhibit compresses
-          that into one correlation per hypothesis so the SNR intuition is visible — don't read it as
-          "one point reveals the whole secret."
+          <strong>Honest caveat:</strong> this is <strong>multi-trace CPA intuition</strong>: it averages
+          across 10–500 separately simulated executions. The cited paper's “single trace” contains the many
+          time samples and modular operations from one complete inverse-NTT execution, then combines
+          platform-specific templates, belief propagation and lattice decoding. This page uses an
+          8-value state, 12 butterflies and 36 synthetic samples; it uses no measured traces or trained
+          templates and does not reproduce that pipeline.
         </p>
       </div>
 
       <div class="context-bar">
-        <strong>Countermeasure:</strong> first-order masking and shuffling reduce leakage at a cost of roughly 2–4× runtime.
+        <strong>Countermeasure:</strong> the cited attack also succeeds against its evaluated masking scheme.
+        Stronger masking, butterfly-order shuffling, hiding and blinding require target-specific evaluation;
+        protect permutation generation too. Their cost is implementation-dependent and not measured here.
       </div>
       <p class="exhibit-ref">
         Real-world basis: Primas, Pessl &amp; Mangard, <em>Single-Trace Side-Channel Attacks on Masked
-        Lattice-Based Encryption</em>, CHES 2017 — full key recovery from one NTT trace.
+        Lattice-Based Encryption</em>, CHES 2017 — full key recovery from one profiled inverse-NTT execution
+        on the paper's Cortex-M4F RLWE-encryption target. ML-KEM is an adaptation target here, not the
+        implementation evaluated by that paper.
         <a href="https://eprint.iacr.org/2017/594" target="_blank" rel="noopener">ePrint 2017/594</a>
       </p>
     </section>
@@ -340,19 +345,27 @@ app.innerHTML = `
       </div>
       <div id="recovery-panel" class="result-box" aria-live="polite">Recovery panel idle.</div>
       <p class="small-text honesty-note">
-        <strong>Model disclosure:</strong> this exhibit uses the real ML-DSA-44 rejection bound
+        <strong>Model disclosure:</strong> real ML-DSA signing has multiple rejection conditions; this exhibit
+        models only the <code>z</code> bound. It uses the real ML-DSA-44 rejection bound
         (<code>γ₁ − β</code>, with <code>γ₁ = 2¹⁷</code> and <code>β = τ·η = 78</code> from FIPS 204
         Table 1) and the real <code>y</code> range <code>[−γ₁+1, γ₁]</code>, but it forms
         <code>c·s₁</code> <em>coefficient by coefficient</em> with a fixed scale factor rather than as a
-        product in <code>Z_q[x]/(x²⁵⁶+1)</code>. That keeps the statistical point — bypass the rejection
+        product in <code>Z_q[x]/(x²⁵⁶+1)</code>, reuses one challenge vector for all 8,000 samples and applies
+        an artificial scale factor of 2560. It models neither the sparse challenge nor ring convolution.
+        That keeps the statistical point — bypass the rejection
         check and the secret term survives the average — visible without the ring machinery. Attack 4
         below does the real ring arithmetic.
       </p>
       <p class="exhibit-ref">
         Real-world basis: Azevedo-Oliveira, Calle Viera, Cogliati &amp; Goubin, <em>Finding a polytope:
-        A practical fault attack against Dilithium</em>, 2025 — physically preventing one of the
-        rejection-sampling tests from happening yields two fault attacks, and enough rejected
-        signatures recover the secret key in under half an hour on a desktop computer.
+        A practical fault attack against Dilithium</em>, 2025. The paper modifies implementations to emit
+        targeted faulty outputs and discusses physical instruction-skip feasibility; it does not report a
+        laser, voltage or EM hardware-injection campaign. Its main method derives inequalities and uses
+        linear programming to recover <code>s₂</code>; separate work treats the <code>z</code> check and
+        <code>s₁</code>. This page's 8,000-sample averaging is a rejection-bypass analogy, not the paper's
+        polytope/LP attack. The paper reports roughly 1.25 million or 4 million modified signatures,
+        depending on the attacked check; its under-half-hour figure is solver time after collection and
+        inequality extraction, not total fault-acquisition time.
         <a href="https://eprint.iacr.org/2025/195" target="_blank" rel="noopener">ePrint 2025/195</a>
       </p>
     </section>
@@ -390,8 +403,9 @@ app.innerHTML = `
 
       <p class="attacker-story">
         <strong>You are the attacker:</strong> the target signs or decapsulates on request and you can
-        measure how long each call takes. You send many ciphertexts, sort the decode times into clusters,
-        and each cluster tells you one bit of the secret.
+        measure how long each call takes. The real attack uses crafted ciphertexts, whole-decapsulation
+        timings and target-specific statistical inference before key recovery. This page skips those stages:
+        it plants two operand classes and plots only their modeled divide-cycle counts.
       </p>
 
       <div class="sim-warning" role="note">
@@ -412,8 +426,9 @@ app.innerHTML = `
         <strong>Why a histogram, not wall-clock:</strong> in-browser timers are quantized and Spectre-throttled,
         so <code>performance.now()</code> often hides or even inverts the gap. So we plot the <em>modeled divide-cycle
         count</em> from the real restoring-division routine instead. On a target that calls a software divide
-        routine these two clusters are cleanly separated in actual cycles; the constant-time build collapses
-        them into one.
+        routine these two planted classes are separated in the model; the “constant-time” histogram is flat
+        by construction. Neither result proves a compiled patch constant-time on a target — inspect the
+        compiler output and run target-specific timing tests.
       </div>
       <div id="timing-results" class="result-box" aria-live="polite">No divide-cycle measurements collected yet.</div>
       <p class="exhibit-ref">
@@ -540,8 +555,9 @@ app.innerHTML = `
       <div class="context-bar">
         <strong>Why the dimension is the whole story:</strong> an unfaulted signature has all 256
         coefficients of <code>y</code> alive, and eq. (2) then asks for a projection <em>larger than the
-        ring itself</em> — there is no subset to attack, which is exactly why normal ML-DSA signatures leak
-        nothing. Every coefficient the fault steals moves that requirement down into range.
+        ring itself</em> — there is no subset for this low-dimensional loop-abort relation. That narrow fact
+        is not a claim that normal ML-DSA signatures leak nothing through every possible channel. Every
+        coefficient the fault steals moves this relation down into range.
       </div>
 
       <div id="loopabort-results" class="result-box" aria-live="polite">No faulty signature collected yet.</div>
@@ -590,7 +606,7 @@ app.innerHTML = `
         Real-world basis: Espitau, Fouque, Gérard &amp; Tibouchi, <em>Loop-Abort Faults on Lattice-Based
         Fiat–Shamir and Hash-and-Sign Signatures</em>, SAC 2016 — a fault ends the commitment-generation
         loop early, leaving the commitment polynomial with only a few non-zero coefficients, and one such
-        signature recovers the whole secret key by lattice reduction.
+        signature recovers one secret polynomial by lattice reduction in the paper's attacked schemes.
         <a href="https://eprint.iacr.org/2016/449" target="_blank" rel="noopener">ePrint 2016/449</a>
       </p>
     </section>
@@ -617,12 +633,12 @@ app.innerHTML = `
           </thead>
           <tbody>
             <tr><td>Secret-key unpacking power leakage</td><td>Evaluate masking and shuffling</td><td>Not measured here</td><td>Conditional hardware preprint; see research note</td></tr>
-            <tr><td>NTT power SCA</td><td>First-order masking</td><td>2–4×</td><td>Available</td></tr>
+            <tr><td>NTT power SCA</td><td>Stronger masking</td><td>Implementation-dependent; not measured here</td><td>Evaluate against the target leakage model</td></tr>
             <tr><td>NTT power SCA</td><td>Shuffling, including protected permutation generation</td><td>Implementation-dependent; not measured here</td><td>Leakage-model-dependent; see shuffling research note</td></tr>
             <tr><td>z-bound rejection bypass</td><td>Sign-then-verify; other check skips need complementary checks</td><td>Implementation-dependent</td><td>Fault-model-dependent; see research note</td></tr>
             <tr><td>KyberSlash timing</td><td>Constant-time assembly</td><td>0–5%</td><td>Patched</td></tr>
-            <tr><td>Loop-abort on the nonce y</td><td>Reject y whose top ε·n coefficients are all zero</td><td>&lt;1%</td><td>Available</td></tr>
-            <tr><td>Loop-abort on the nonce y</td><td>Sample y's coefficients in random order</td><td>~0%</td><td>Available</td></tr>
+            <tr><td>Loop-abort on the nonce y</td><td>Reject y whose top ε·n coefficients are all zero</td><td>Small/implementation-dependent; not measured here</td><td>Available</td></tr>
+            <tr><td>Loop-abort on the nonce y</td><td>Sample y's coefficients in random order</td><td>Implementation-dependent; not measured here</td><td>Available</td></tr>
           </tbody>
         </table>
       </div>
@@ -1409,7 +1425,7 @@ async function runRecovery(): Promise<void> {
     <p><strong>Recovery rate:</strong> ${formatNumber(rate, 1)}% — ${correct} of ${rejectionSecret.length} secret coefficients exactly recovered (random guessing ≈ 20%).</p>
     <p>Sample recovery:</p>
     <ul>
-      ${Array.from({ length: 8 }, (_, index) => `<li>s₁[${index}] ≈ ${recovery.recovered[index]} (actual ${rejectionSecret[index]}) • confidence ${formatNumber(recovery.confidence[index] ?? 0, 2)}</li>`).join('')}
+      ${Array.from({ length: 8 }, (_, index) => `<li>s₁[${index}] ≈ ${recovery.recovered[index]} (actual ${rejectionSecret[index]}) • rounding proximity ${formatNumber(recovery.proximity[index] ?? 0, 2)}</li>`).join('')}
     </ul>
     <p><strong>Countermeasure scope:</strong> for the z-bound bypass illustrated here, a complete signer
       can check the output with sign-then-verify. This toy does not implement a complete signer or verifier.</p>
@@ -1815,7 +1831,8 @@ runLoopAbortButton.addEventListener('click', () => {
           thing they used about y is that most of it is zero.</p>
       </div>
       <p><strong>Recovered s₁:</strong> ${result.recoveredCount} of ${ML_DSA_44.n} coefficients exact
-        (${formatNumber(rate, 1)}%) — ${result.success ? '<strong>full key recovery ✓</strong>' : 'partial'}.</p>
+        (${formatNumber(rate, 1)}%) — ${result.success ? '<strong>full simulated s₁ polynomial recovery ✓</strong>' : 'partial'}.</p>
+      <p class="small-text">This is one of ML-DSA-44's four <code>s₁</code> polynomials, not the complete ML-DSA signing key.</p>
       <p class="small-text">First 12 coefficients — recovered
         [${Array.from(result.recovered).slice(0, 12).join(', ')}] vs actual
         [${Array.from(result.secret).slice(0, 12).join(', ')}].</p>`;

@@ -96,7 +96,7 @@ describe('faulted signing + key recovery (Attack 2)', () => {
     const rate = correct / secret.length;
     // Random guessing over {-2..2} is ~20%; the attack should clear 60%.
     expect(rate).toBeGreaterThan(0.6);
-    for (const c of recovery.confidence) {
+    for (const c of recovery.proximity) {
       expect(c).toBeGreaterThanOrEqual(0);
       expect(c).toBeLessThanOrEqual(1);
     }

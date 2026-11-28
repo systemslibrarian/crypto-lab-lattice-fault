@@ -220,7 +220,8 @@ describe('Attack 4 — loop-abort fault and the lattice recovery', () => {
     $<HTMLButtonElement>('#run-loopabort-btn').click();
     await waitFor(() => /Recovered s/.test(text('#loopabort-results')), 60000);
     const panel = text('#loopabort-results');
-    expect(panel).toContain('full key recovery');
+    expect(panel).toContain('full simulated s₁ polynomial recovery');
+    expect(panel).toContain("one of ML-DSA-44's four s₁ polynomials");
     expect(panel).toContain('256 of 256');
     // The relation, not a nonce recomputation, is what the panel narrates.
     expect(panel).toMatch(/c⁻¹z/);

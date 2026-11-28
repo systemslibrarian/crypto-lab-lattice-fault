@@ -1,8 +1,12 @@
 import { randomNormal } from './random';
 
 /**
- * Number Theoretic Transform for ML-KEM (q = 3329).
- * All arithmetic exact integers mod q.
+ * Pedagogical cyclic Number Theoretic Transform over q = 3329.
+ *
+ * This round-trip transform is used only to illustrate butterflies and leakage.
+ * It is not FIPS 203 Algorithms 9–10: ML-KEM's NTT represents the ring through
+ * 128 degree-one residues over quadratic factors rather than this generic
+ * 256-point cyclic construction.
  */
 export const Q = 3329;
 export const N = 256;

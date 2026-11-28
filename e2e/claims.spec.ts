@@ -305,13 +305,13 @@ test('attack 2: key recovery reports a rate that matches its own coefficient cou
   expect(rate, 'recovery must beat the 20% random-guessing baseline it cites').toBeGreaterThan(60);
 
   // Eight sample coefficients, each printed with the true value beside it.
-  const samples = [...text.matchAll(/s₁\[(\d+)\] ≈ (-?\d+) \(actual (-?\d+)\) • confidence ([\d.]+)/g)];
+  const samples = [...text.matchAll(/s₁\[(\d+)\] ≈ (-?\d+) \(actual (-?\d+)\) • rounding proximity ([\d.]+)/g)];
   expect(samples).toHaveLength(8);
-  for (const [, index, , actual, confidence] of samples) {
+  for (const [, index, , actual, proximity] of samples) {
     // ML-DSA-44 secrets live in [−η, η] with η = 2.
     expect(Math.abs(Number(actual)), `s₁[${index}] outside [−2, 2]`).toBeLessThanOrEqual(2);
-    expect(Number(confidence)).toBeGreaterThanOrEqual(0);
-    expect(Number(confidence)).toBeLessThanOrEqual(1);
+    expect(Number(proximity)).toBeGreaterThanOrEqual(0);
+    expect(Number(proximity)).toBeLessThanOrEqual(1);
   }
 });
 
@@ -492,7 +492,8 @@ test('attack 4: an executable abort point runs a real LLL and recovers the plant
   expect(total).toBe(256);
   expect(rate).toBeCloseTo((recovered / total) * 100, 1);
   // The headline verdict must match the count that produced it.
-  expect(recovery[4]).toBe(recovered === total ? 'full key recovery ✓' : 'partial');
+  expect(recovery[4]).toBe(recovered === total ? 'full simulated s₁ polynomial recovery ✓' : 'partial');
+  expect(text).toContain("one of ML-DSA-44's four s₁ polynomials");
   expect(recovered, 'one faulty signature at m = 8 must recover the whole key').toBe(256);
 
   // "the s₁ printed above is what lattice reduction actually returned" — at full
