@@ -293,7 +293,8 @@ describe('standards and citation accuracy', () => {
   it('cites a rejection-skip fault attack as Attack 2’s real-world basis', () => {
     const text = pageText();
     expect(text).toContain('Finding a polytope');
-    expect(text).toContain('rejection-sampling tests from happening');
+    expect(text).toContain('physical instruction-skip feasibility');
+    expect(text).toContain('8,000-sample averaging is a rejection-bypass analogy');
     const hrefs = Array.from(document.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(hrefs).toContain('https://eprint.iacr.org/2025/195');
     // ePrint 2025/214 is a power side-channel, not a fault: it may only appear
