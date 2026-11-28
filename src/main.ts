@@ -636,7 +636,7 @@ app.innerHTML = `
             <tr><td>NTT power SCA</td><td>Stronger masking</td><td>Implementation-dependent; not measured here</td><td>Evaluate against the target leakage model</td></tr>
             <tr><td>NTT power SCA</td><td>Shuffling, including protected permutation generation</td><td>Implementation-dependent; not measured here</td><td>Leakage-model-dependent; see shuffling research note</td></tr>
             <tr><td>z-bound rejection bypass</td><td>Sign-then-verify; other check skips need complementary checks</td><td>Implementation-dependent</td><td>Fault-model-dependent; see research note</td></tr>
-            <tr><td>KyberSlash timing</td><td>Constant-time assembly</td><td>0–5%</td><td>Patched</td></tr>
+            <tr><td>KyberSlash timing</td><td>Use a constant-time implementation on the target processor</td><td>Target-dependent. No overhead measured in this lesson.</td><td>Check the implementation and target processor</td></tr>
             <tr><td>Loop-abort on the nonce y</td><td>Reject y whose top ε·n coefficients are all zero</td><td>Small/implementation-dependent; not measured here</td><td>Available</td></tr>
             <tr><td>Loop-abort on the nonce y</td><td>Sample y's coefficients in random order</td><td>Implementation-dependent; not measured here</td><td>Available</td></tr>
           </tbody>
