@@ -21,8 +21,8 @@ export function decodeMessageBitVulnerable(v: number): number {
 }
 
 /**
- * ML-KEM message decoding — constant-time version.
- * Uses bitwise operations, no branches.
+ * Classroom threshold decision using a bitwise comparison. The source form
+ * supplies no evidence of constant timing in the compiled target.
  */
 export function decodeMessageBitConstantTime(v: number): number {
   const adjusted = normalize(v + QUARTER_Q);
@@ -97,7 +97,7 @@ export function kyberDecodeCyclesVulnerable(v: number): number {
  */
 export function kyberDecodeCyclesConstantTime(_v: number): number {
   // Barrett-style: one 32-bit multiply + one shift + one mask. No data-dependent
-  // loop, so the cycle count is a constant for all inputs.
+  // loop in this model. This count is assigned, not measured on a processor.
   return 3;
 }
 

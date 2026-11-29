@@ -261,7 +261,8 @@ app.innerHTML = `
           time samples and modular operations from one complete inverse-NTT execution, then combines
           platform-specific templates, belief propagation and lattice decoding. This page uses an
           8-value state, 12 butterflies and 36 synthetic samples; it uses no measured traces or trained
-          templates and does not reproduce that pipeline.
+          templates and does not reproduce that pipeline. The paper’s experiments relied on profiling
+          and measurements specific to the evaluated implementation.
         </p>
       </div>
 
@@ -297,13 +298,11 @@ app.innerHTML = `
       <div class="primer" role="note" aria-label="What's different this time">
         <h3>What's different this time</h3>
         <p class="small-text">
-          Attack 1 <em>read</em> a leak passively. This one <em>injects</em> a fault. ML-DSA normally
-          <strong>rejection-samples</strong>: it recomputes the signature <code>z = y + c·s₁</code> with a
-          fresh random <code>y</code> and throws it away if any coefficient is too big, only releasing the
-          safe ones — which decorrelates <code>z</code> from the secret. A voltage glitch that skips that
-          check makes the device release the <em>first</em> <code>z</code> unconditionally. Now
-          <code>z = y + c·s₁</code> is an unbiased sample; average many, the random <code>y</code> cancels,
-          and the secret term <code>c·s₁</code> survives.
+          ML-DSA checks several bounds before releasing a signature. In this exhibit, only the
+          <code>z</code> bound is modeled. Skipping that check changes which toy coefficients appear
+          in the released sample. The toy nonce range <code>[−γ₁+1, γ₁]</code> is centered at ½, and a
+          finite sample mean can differ from its expected value.
+          <a href="#rejection-countermeasure-note">See the limits of final signature verification</a>.
         </p>
       </div>
 
@@ -341,7 +340,7 @@ app.innerHTML = `
         <span class="swatch swatch-dash" style="--c:#ffd166">±(γ₁−β) bound</span>
       </figcaption>
       <div class="button-row">
-        <button id="recover-btn">Run Key Recovery from 8,000 Faulty Signatures</button>
+        <button id="recover-btn">Estimate one toy s₁ polynomial</button>
       </div>
       <div id="recovery-panel" class="result-box" aria-live="polite">Recovery panel idle.</div>
       <p class="small-text honesty-note">
@@ -1385,7 +1384,7 @@ must<HTMLButtonElement>('#faulted-sign-btn').addEventListener('click', async () 
 
 const recoverButton = must<HTMLButtonElement>('#recover-btn');
 recoverButton.addEventListener('click', () => {
-  void withBusy(recoverButton, 'Recovering key…', runRecovery);
+  void withBusy(recoverButton, 'Estimating toy polynomial…', runRecovery);
 });
 
 const RECOVERY_SIGNATURE_COUNT = 8000;
@@ -1422,7 +1421,7 @@ async function runRecovery(): Promise<void> {
 
   const rate = (correct / rejectionSecret.length) * 100;
   recoveryPanel.innerHTML = `
-    <p><strong>Recovery rate:</strong> ${formatNumber(rate, 1)}% — ${correct} of ${rejectionSecret.length} secret coefficients exactly recovered (random guessing ≈ 20%).</p>
+    <p><strong>Toy polynomial recovery rate:</strong> ${formatNumber(rate, 1)}% — ${correct} of ${rejectionSecret.length} coefficients of one toy s₁ polynomial matched (uniform guessing averages 20%). This estimate covers one polynomial.</p>
     <p>Sample recovery:</p>
     <ul>
       ${Array.from({ length: 8 }, (_, index) => `<li>s₁[${index}] ≈ ${recovery.recovered[index]} (actual ${rejectionSecret[index]}) • rounding proximity ${formatNumber(recovery.proximity[index] ?? 0, 2)}</li>`).join('')}

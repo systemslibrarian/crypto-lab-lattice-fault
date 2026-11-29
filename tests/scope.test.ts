@@ -21,6 +21,10 @@ describe('student-facing source scope', () => {
     expect(main).toContain("not the paper's");
     expect(main).toContain('polytope/LP attack');
     expect(main).toContain('rounding proximity');
+    expect(main).toContain('Estimate one toy s₁ polynomial');
+    expect(main).toContain('coefficients of one toy s₁ polynomial matched');
+    expect(main).toContain('is centered at ½');
+    expect(main).toContain('href="#rejection-countermeasure-note"');
     expect(main).toContain('full simulated s₁ polynomial recovery');
     expect(main).toContain("one of ML-DSA-44's four");
     expect(main).not.toContain('physically preventing one of the');
