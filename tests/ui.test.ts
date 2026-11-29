@@ -164,6 +164,22 @@ describe('Attack 2 — signing + recovery panels', () => {
     expect(text('#normal-log')).toMatch(/of 300 attempts accepted/);
   }, 30000);
 
+  it('starting a normal run retires previous evidence and holds competing controls', async () => {
+    $('#faulted-log').textContent = 'Earlier faulted log fixture';
+    $('#recovery-panel').textContent = 'Earlier recovery verdict fixture';
+    const normal = $<HTMLButtonElement>('#normal-sign-btn');
+    const faulted = $<HTMLButtonElement>('#faulted-sign-btn');
+    const recover = $<HTMLButtonElement>('#recover-btn');
+
+    normal.click();
+    expect([normal.disabled, faulted.disabled, recover.disabled]).toEqual([true, true, true]);
+    await waitFor(() => !normal.disabled);
+    expect(text('#normal-log')).toMatch(/of 300 attempts accepted/);
+    expect(text('#faulted-log')).toBe('No faulted signatures collected yet.');
+    expect(text('#recovery-panel')).toBe('Recovery panel idle.');
+    expect([faulted.disabled, recover.disabled]).toEqual([false, false]);
+  }, 30000);
+
   it('faulted signing reports leaked signatures and draws the histogram', async () => {
     $<HTMLButtonElement>('#faulted-sign-btn').click();
     await waitFor(() => /released signatures/.test(text('#faulted-log')));
@@ -174,8 +190,8 @@ describe('Attack 2 — signing + recovery panels', () => {
 
   it('key recovery reports a recovery rate', async () => {
     $<HTMLButtonElement>('#recover-btn').click();
-    await waitFor(() => /Recovery rate/.test(text('#recovery-panel')), 60000);
-    expect(text('#recovery-panel')).toMatch(/secret coefficients exactly recovered/);
+    await waitFor(() => /Toy polynomial recovery rate/.test(text('#recovery-panel')), 60000);
+    expect(text('#recovery-panel')).toMatch(/coefficients of one toy s₁ polynomial matched/);
   }, 60000);
 });
 

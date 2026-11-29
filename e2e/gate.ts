@@ -429,7 +429,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scan(page, `${theme} / attack 2 faulted signing`);
 
   await page.locator('#recover-btn').click();
-  await expect(page.locator('#recovery-panel')).toContainText('Recovery rate', {
+  await expect(page.locator('#recovery-panel')).toContainText('Toy polynomial recovery rate', {
     timeout: 180_000,
   });
   await expect(page.locator('#recover-btn')).toBeEnabled();

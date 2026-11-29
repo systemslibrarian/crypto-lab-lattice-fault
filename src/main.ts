@@ -1362,29 +1362,67 @@ function renderRejectionLogs(): void {
 
   if (normalValues.length > 0 || faultValues.length > 0) {
     drawHistogram(rejectionCanvas, normalValues, ML_DSA_PARAMS.gamma1 - ML_DSA_PARAMS.beta, faultValues);
+  } else {
+    clearPlot(rejectionCanvas);
   }
 }
 
-must<HTMLButtonElement>('#normal-sign-btn').addEventListener('click', async () => {
-  rejectionSecret = new Int32Array(Array.from({ length: 256 }, () => randomIntInclusive(-ML_DSA_PARAMS.eta, ML_DSA_PARAMS.eta)));
-  rejectionChallenge = new Int32Array(Array.from({ length: 256 }, () => (randomIntInclusive(0, 1) === 0 ? -1 : 1)));
-  normalEntries = await signWithRejection(rejectionSecret, rejectionChallenge, ML_DSA_PARAMS, 300);
-  renderRejectionLogs();
-});
+const normalSignButton = must<HTMLButtonElement>('#normal-sign-btn');
+const faultedSignButton = must<HTMLButtonElement>('#faulted-sign-btn');
+const recoverButton = must<HTMLButtonElement>('#recover-btn');
+const rejectionButtons = [normalSignButton, faultedSignButton, recoverButton];
+let rejectionBusy = false;
 
-must<HTMLButtonElement>('#faulted-sign-btn').addEventListener('click', async () => {
-  if (normalEntries.length === 0) {
+async function withRejectionRun(
+  button: HTMLButtonElement,
+  label: string,
+  work: () => Promise<void>,
+): Promise<void> {
+  if (rejectionBusy) return;
+  rejectionBusy = true;
+  for (const control of rejectionButtons) control.disabled = true;
+  try {
+    await withBusy(button, label, work);
+  } finally {
+    for (const control of rejectionButtons) control.disabled = false;
+    rejectionBusy = false;
+  }
+}
+
+function clearFaultedEvidence(): void {
+  faultedEntries = [];
+  recoveryPanel.textContent = 'Recovery panel idle.';
+  renderRejectionLogs();
+}
+
+normalSignButton.addEventListener('click', () => {
+  void withRejectionRun(normalSignButton, 'Signing…', async () => {
     rejectionSecret = new Int32Array(Array.from({ length: 256 }, () => randomIntInclusive(-ML_DSA_PARAMS.eta, ML_DSA_PARAMS.eta)));
     rejectionChallenge = new Int32Array(Array.from({ length: 256 }, () => (randomIntInclusive(0, 1) === 0 ? -1 : 1)));
-  }
-
-  faultedEntries = await signWithFaultedRejection(rejectionSecret, rejectionChallenge, ML_DSA_PARAMS, 300);
-  renderRejectionLogs();
+    normalEntries = [];
+    clearFaultedEvidence();
+    normalEntries = await signWithRejection(rejectionSecret, rejectionChallenge, ML_DSA_PARAMS, 300);
+    renderRejectionLogs();
+  });
 });
 
-const recoverButton = must<HTMLButtonElement>('#recover-btn');
+faultedSignButton.addEventListener('click', () => {
+  void withRejectionRun(faultedSignButton, 'Simulating…', async () => {
+    if (normalEntries.length === 0) {
+      rejectionSecret = new Int32Array(Array.from({ length: 256 }, () => randomIntInclusive(-ML_DSA_PARAMS.eta, ML_DSA_PARAMS.eta)));
+      rejectionChallenge = new Int32Array(Array.from({ length: 256 }, () => (randomIntInclusive(0, 1) === 0 ? -1 : 1)));
+    }
+    clearFaultedEvidence();
+    faultedEntries = await signWithFaultedRejection(rejectionSecret, rejectionChallenge, ML_DSA_PARAMS, 300);
+    renderRejectionLogs();
+  });
+});
+
 recoverButton.addEventListener('click', () => {
-  void withBusy(recoverButton, 'Estimating toy polynomial…', runRecovery);
+  void withRejectionRun(recoverButton, 'Estimating toy polynomial…', async () => {
+    clearFaultedEvidence();
+    await runRecovery();
+  });
 });
 
 const RECOVERY_SIGNATURE_COUNT = 8000;

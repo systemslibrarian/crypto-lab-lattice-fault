@@ -275,7 +275,7 @@ test('attack 2: key recovery reports a rate that matches its own coefficient cou
   await open(page);
 
   await page.locator('#recover-btn').click();
-  await expect(page.locator('#recovery-panel')).toContainText('Recovery rate', { timeout: 180_000 });
+  await expect(page.locator('#recovery-panel')).toContainText('Toy polynomial recovery rate', { timeout: 180_000 });
 
   for (const selector of ['#recovery-panel', '#rejection-countermeasure-note']) {
     const note = page.locator(selector);
@@ -290,7 +290,7 @@ test('attack 2: key recovery reports a rate that matches its own coefficient cou
   await expect(countermeasureRow).not.toContainText('~10%');
 
   const text = await panel(page, '#recovery-panel');
-  const stats = grab(text, /Recovery rate:\s*([\d.]+)% — (\d+) of (\d+) secret coefficients exactly recovered/);
+  const stats = grab(text, /Toy polynomial recovery rate:\s*([\d.]+)% — (\d+) of (\d+) coefficients of one toy s₁ polynomial matched/);
   const rate = Number(stats[1]);
   const correct = Number(stats[2]);
   const total = Number(stats[3]);

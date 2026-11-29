@@ -17,7 +17,7 @@ concurrency:
 jobs:
   reviewed-artifact:
     name: Verify the reviewed site and its production files
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '7a262479eba2f0bf2a36573a367c7d38584c3b53'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '4a42373d9b2dc02e1e24ca9bce23f55013cdda89'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -28,12 +28,15 @@ jobs:
           persist-credentials: false
       - name: Require the reviewed parent and exact source changes
         run: |
-          test "$(git rev-parse HEAD^)" = "7a262479eba2f0bf2a36573a367c7d38584c3b53"
+          test "$(git rev-parse HEAD^)" = "4a42373d9b2dc02e1e24ca9bce23f55013cdda89"
           set -eu -o pipefail
           changed=$(git diff --name-only HEAD^ HEAD -- . ":(exclude).github/workflows/ci.yml" ":(exclude).github/workflows/deploy.yml")
-          test "$changed" = "$(printf '%s\n' README.md src/main.ts src/timing.ts tests/scope.test.ts)"
-          actual=$(git diff --binary HEAD^ HEAD -- README.md src/main.ts src/timing.ts tests/scope.test.ts | sha256sum)
-          test "${actual%% *}" = "151d944cad668352843767380b702d577315ba1477a31703fbccd6e23e613cf7"
+          test "$changed" = "$(printf '%s\n' README.md e2e/claims.spec.ts e2e/gate.ts src/main.ts tests/ui.test.ts)"
+          test "$(git hash-object README.md)" = "97387ff0de5a0a0a0a72797c87566bc08fba7fc2"
+          test "$(git hash-object e2e/claims.spec.ts)" = "eb12f04971fb7f940fbf969a9051d31d682ea897"
+          test "$(git hash-object e2e/gate.ts)" = "6b979d49a88f5e6af7f45d631efafa2a62135340"
+          test "$(git hash-object src/main.ts)" = "5bc9ab9caa4d0c6e6cc3feeecff62465ec43539d"
+          test "$(git hash-object tests/ui.test.ts)" = "c7f61ef4dfa44d7209e2eaa2802eb3697c3e8bfa"
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -42,13 +45,14 @@ jobs:
       - name: Run the correction checks
         run: |
           npx --no-install vitest run tests/scope.test.ts
+          npx --no-install vitest run tests/ui.test.ts -t 'starting a normal run|normal signing reports'
       - run: npm run build
       - name: Match every production file to the tested build
         working-directory: dist
         run: |
           set -eu -o pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = "4327264ac6ed907a8c670787d764c8435717790ec816e298ac439ae604a6b87f"
+          test "${actual%% *}" = "2624fea18b1c70786711546ac817ae9a9627326b6ce22f871956dd78b812db2d"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
@@ -71,7 +75,7 @@ jobs:
   # auto-merge waits on, so what merges a bump and what publishes it are
   # one definition and cannot drift apart.
   gate:
-    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '7a262479eba2f0bf2a36573a367c7d38584c3b53')
+    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '4a42373d9b2dc02e1e24ca9bce23f55013cdda89')
     uses: ./.github/workflows/gate.yml
 
   build:
