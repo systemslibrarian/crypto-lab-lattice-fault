@@ -15,67 +15,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  reviewed-artifact:
-    name: Verify the reviewed site and its production files
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '4a42373d9b2dc02e1e24ca9bce23f55013cdda89'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Require the reviewed parent and exact source changes
-        run: |
-          test "$(git rev-parse HEAD^)" = "4a42373d9b2dc02e1e24ca9bce23f55013cdda89"
-          set -eu -o pipefail
-          changed=$(git diff --name-only HEAD^ HEAD -- . ":(exclude).github/workflows/ci.yml" ":(exclude).github/workflows/deploy.yml")
-          test "$changed" = "$(printf '%s\n' README.md e2e/claims.spec.ts e2e/gate.ts src/main.ts tests/ui.test.ts)"
-          test "$(git hash-object README.md)" = "97387ff0de5a0a0a0a72797c87566bc08fba7fc2"
-          test "$(git hash-object e2e/claims.spec.ts)" = "eb12f04971fb7f940fbf969a9051d31d682ea897"
-          test "$(git hash-object e2e/gate.ts)" = "6b979d49a88f5e6af7f45d631efafa2a62135340"
-          test "$(git hash-object src/main.ts)" = "5bc9ab9caa4d0c6e6cc3feeecff62465ec43539d"
-          test "$(git hash-object tests/ui.test.ts)" = "c7f61ef4dfa44d7209e2eaa2802eb3697c3e8bfa"
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Run the correction checks
-        run: |
-          npx --no-install vitest run tests/scope.test.ts
-          npx --no-install vitest run tests/ui.test.ts -t 'starting a normal run|normal signing reports'
-      - run: npm run build
-      - name: Match every production file to the tested build
-        working-directory: dist
-        run: |
-          set -eu -o pipefail
-          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = "2624fea18b1c70786711546ac817ae9a9627326b6ce22f871956dd78b812db2d"
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-
-  publish-reviewed-artifact:
-    name: Publish the verified site
-    needs: reviewed-artifact
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
-    steps:
-      - id: publish
-        uses: actions/deploy-pages@v5
-
   # The gate, called rather than copied -- the same file the Dependabot
   # auto-merge waits on, so what merges a bump and what publishes it are
   # one definition and cannot drift apart.
   gate:
-    if: (github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '4a42373d9b2dc02e1e24ca9bce23f55013cdda89')
     uses: ./.github/workflows/gate.yml
 
   build:
