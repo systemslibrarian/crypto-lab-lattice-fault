@@ -66,7 +66,7 @@ npm run dev
 
 ## Related Demos
 
-- [crypto-lab-kyberslash](https://systemslibrarian.github.io/crypto-lab-kyberslash/) — the ML-KEM division-timing attack reconstructed in Exhibit 3.
+- [crypto-lab-kyberslash](https://systemslibrarian.github.io/crypto-lab-kyberslash/) — background for Exhibit 3, which compares modeled divide-step counts for two planted dividend classes.
 - [crypto-lab-ciphertext-mirror](https://systemslibrarian.github.io/crypto-lab-ciphertext-mirror/) — ML-KEM FO-transform and decoder attack surface.
 - [crypto-lab-dilithium-reject](https://systemslibrarian.github.io/crypto-lab-dilithium-reject/) — ML-DSA rejection sampling and its timing trade-offs.
 - [crypto-lab-hqc-timing](https://systemslibrarian.github.io/crypto-lab-hqc-timing/) — a timing oracle in another post-quantum KEM.

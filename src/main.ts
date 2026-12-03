@@ -394,7 +394,7 @@ app.innerHTML = `
           Raspberry Pi 2 (Cortex-A7) build the KyberSlash paper attacks, where gcc's default ABI does not
           guarantee a divide instruction — it calls a software routine instead: a shift-subtract loop whose
           <strong>iteration count grows with the magnitude of the dividend</strong>.
-          Bigger secret-influenced value ⇒ more loop iterations ⇒ more cycles. Time the divide, learn the secret.
+          A larger dividend can take more loop iterations. Whether that difference reveals information depends on the target and what is measured.
           (Cores that <em>do</em> have a divider leak too, just less: the Cortex-M4's hardware <code>udiv</code>
           itself runs 2–12 cycles depending on its operands.)
         </p>
@@ -415,11 +415,11 @@ app.innerHTML = `
         <button id="run-vulnerable-btn">Run Divide Model — Vulnerable</button>
         <button id="run-constant-btn">Run Divide Model — Constant Time</button>
       </div>
-      <canvas id="timing-canvas" width="600" height="240" role="img" aria-label="Histogram of restoring-division cycle counts, clustered by the secret bit each coefficient encodes"></canvas>
+      <canvas id="timing-canvas" width="600" height="240" role="img" aria-label="Histogram of modeled restoring-division cycles for two planted dividend classes"></canvas>
       <figcaption class="chart-legend">
         <span class="axes">X: modeled divide cycles (restoring shift-subtract steps) &nbsp;·&nbsp; Y: count</span>
-        <span class="swatch" style="--c:#00d4ff">secret bit = 0 (small dividend)</span>
-        <span class="swatch" style="--c:#ff3366">secret bit = 1 (large dividend)</span>
+        <span class="swatch" style="--c:#00d4ff">planted class 0 (small dividend)</span>
+        <span class="swatch" style="--c:#ff3366">planted class 1 (large dividend)</span>
       </figcaption>
       <div class="context-bar">
         <strong>Why a histogram, not wall-clock:</strong> in-browser timers are quantized and Spectre-throttled,
@@ -429,7 +429,7 @@ app.innerHTML = `
         by construction. Neither result proves a compiled patch constant-time on a target — inspect the
         compiler output and run target-specific timing tests.
       </div>
-      <div id="timing-results" class="result-box" aria-live="polite">No divide-cycle measurements collected yet.</div>
+      <div id="timing-results" class="result-box" aria-live="polite">No modeled divide-cycle counts yet.</div>
       <p class="exhibit-ref">
         Real-world basis: Bernstein et al., <em>KyberSlash: Exploiting secret-dependent division timings in
         Kyber implementations</em>, 2024 — recovered ML-KEM keys on Cortex-M4 / Raspberry Pi; since patched
@@ -1478,9 +1478,8 @@ const CLUSTER_BINS = 40;
 
 /**
  * Draw the two clusters of divide-cycle counts as an overlaid histogram.
- * The "secret bit = 0" (small dividend) and "secret bit = 1" (large dividend)
- * classes get their own colour; when they are cleanly separated the learner
- * sees two distinct humps, and the constant-time build collapses them into one.
+ * The small- and large-dividend classes have distinct colors, and overlapping
+ * modeled cycle counts show through as an overlap between the bars.
  */
 function drawClusterHistogram(experiment: ClusterExperiment | undefined): void {
   const ctx = clearPlot(timingCanvas);
@@ -1518,7 +1517,7 @@ function drawClusterHistogram(experiment: ClusterExperiment | undefined): void {
     });
   };
 
-  // bit 0 (small dividend) in cyan, bit 1 (large dividend) in red; drawn
+  // Small dividends in cyan and large dividends in red; drawn
   // semi-transparent so overlap (the constant-time case) is visible.
   drawBars(smallBins, 'rgba(0, 212, 255, 0.62)');
   drawBars(largeBins, 'rgba(255, 51, 102, 0.62)');
@@ -1531,19 +1530,19 @@ function renderTimingReport(): void {
   const line = (label: string, x?: ClusterExperiment): string => {
     if (!x) return '';
     const gap = Math.abs(x.meanLarge - x.meanSmall);
-    return `<p><strong>${label}:</strong> bit-0 class ≈ ${formatNumber(x.meanSmall, 1)} cycles,
-      bit-1 class ≈ ${formatNumber(x.meanLarge, 1)} cycles, separation = ${formatNumber(gap, 1)} cycles —
-      ${x.separated ? 'clusters are cleanly distinguishable ✓ the secret bit leaks' : 'clusters overlap — no usable leak'}.</p>`;
+    return `<p><strong>${label}:</strong> small-dividend class ≈ ${formatNumber(x.meanSmall, 1)} cycles,
+      large-dividend class ≈ ${formatNumber(x.meanLarge, 1)} cycles, separation = ${formatNumber(gap, 1)} cycles —
+      ${x.separated ? 'the planted classes separate in this model' : 'the planted classes overlap in this model'}.</p>`;
   };
 
   const blocks = [line('Vulnerable divide', vulnerable), line('Constant-time divide', constant)].filter(Boolean);
 
   const comparison = vulnerable && constant
-    ? `<p><strong>Comparison:</strong> the vulnerable divide separates the two secret classes by
-       ${formatNumber(Math.abs(vulnerable.meanLarge - vulnerable.meanSmall), 1)} cycles; the constant-time
-       divide collapses them to ${formatNumber(Math.abs(constant.meanLarge - constant.meanSmall), 1)} cycles —
-       one hump, no leak.</p>`
-    : '<p>Run both models to see the vulnerable clusters collapse under constant-time code.</p>';
+    ? `<p><strong>Comparison:</strong> the variable-step model separates the two planted classes by
+       ${formatNumber(Math.abs(vulnerable.meanLarge - vulnerable.meanSmall), 1)} cycles; the fixed-step
+       model reduces that gap to ${formatNumber(Math.abs(constant.meanLarge - constant.meanSmall), 1)} cycles —
+       the two classes have the same modeled cycle count.</p>`
+    : '<p>Run both models to compare class separation under variable and fixed step counts.</p>';
 
   timingResults.innerHTML = blocks.join('') + comparison;
 }

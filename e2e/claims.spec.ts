@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base, type Page } from '@playwright/test';
 
 /**
@@ -319,7 +320,7 @@ test('attack 2: key recovery reports a rate that matches its own coefficient cou
 // Attack 3 — KyberSlash divide-timing clusters
 // ---------------------------------------------------------------------------
 
-test('attack 3: the vulnerable divide separates the secret classes and the constant-time divide collapses them', async ({
+test('timing model compares the two planted dividend classes', async ({
   page,
 }) => {
   await open(page);
@@ -328,7 +329,7 @@ test('attack 3: the vulnerable divide separates the secret classes and the const
     grab(
       text,
       new RegExp(
-        `${label}: bit-0 class ≈ ([\\d.]+) cycles, bit-1 class ≈ ([\\d.]+) cycles, separation = ([\\d.]+) cycles — (.+?)\\.`,
+        `${label}: small-dividend class ≈ ([\\d.]+) cycles, large-dividend class ≈ ([\\d.]+) cycles, separation = ([\\d.]+) cycles — (.+?)\\.`,
       ),
     );
 
@@ -343,8 +344,8 @@ test('attack 3: the vulnerable divide separates the secret classes and the const
   // The separation is the gap between the two class means it just printed
   // (each figure is rounded to 0.1, so allow one ulp of display rounding).
   expect(Math.abs(vulnGap - Math.abs(vulnLarge - vulnSmall))).toBeLessThanOrEqual(0.11);
-  expect(vulnGap, 'the vulnerable divide must actually differ by secret class').toBeGreaterThan(0);
-  expect(vulnerable[4]).toBe('clusters are cleanly distinguishable ✓ the secret bit leaks');
+  expect(vulnGap, 'the variable-step model must differ by planted class').toBeGreaterThan(0);
+  expect(vulnerable[4]).toBe('the planted classes separate in this model');
   const vulnerableColours = await canvasColours(page, '#timing-canvas');
   expect(vulnerableColours).toBeGreaterThan(2);
 
@@ -361,15 +362,20 @@ test('attack 3: the vulnerable divide separates the secret classes and the const
   expect(Math.abs(constLarge - constSmall)).toBeLessThanOrEqual(0.1);
   expect(Math.abs(constGap - Math.abs(constLarge - constSmall))).toBeLessThanOrEqual(0.11);
   expect(constGap).toBeLessThan(vulnGap);
-  expect(constant[4]).toBe('clusters overlap — no usable leak');
+  expect(constant[4]).toBe('the planted classes overlap in this model');
 
   // The comparison paragraph must quote the two figures it is comparing.
   const comparison = grab(
     afterConstant,
-    /Comparison: the vulnerable divide separates the two secret classes by ([\d.]+) cycles; the constant-time divide collapses them to ([\d.]+) cycles — one hump, no leak/,
+    /Comparison: the variable-step model separates the two planted classes by ([\d.]+) cycles; the fixed-step model reduces that gap to ([\d.]+) cycles — the two classes have the same modeled cycle count/,
   );
   expect(Number(comparison[1])).toBe(vulnGap);
   expect(Number(comparison[2])).toBe(constGap);
+  await expect(page.getByRole('img', { name: 'Histogram of modeled restoring-division cycles for two planted dividend classes' })).toBeVisible();
+
+  const { violations } = await new AxeBuilder({ page }).include('#attack-3')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
 });
 
 // ---------------------------------------------------------------------------
