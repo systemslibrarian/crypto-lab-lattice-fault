@@ -23,8 +23,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -63,38 +61,9 @@ jobs:
       - run: npm ci
       - name: Type-check and build
         run: npm run build
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == 'f963ef8f4a3741c4c1c3d89a51d59858d2d90e71' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '	' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '10cabd7bd4bce1c212a8c8fa5ebb771dc3d49a5b893fce0db9dc28526ac9f5e7'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - name: Run tests
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm test
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Browser gate (functional claims + axe-core WCAG A/AA)
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Validate the reviewed arithmetic
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run tests/scope.test.ts tests/ntt.test.ts tests/random.test.ts tests/timing.test.ts
-      - name: Run the reviewed classroom controls and checksums
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install playwright test --workers=2 e2e/access-scope.spec.ts e2e/claims.spec.ts --grep 'timing and physical access|timing model compares'
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          fdddcc8659bf647fa156b2a5f4c016ce8b63f635ecd56a9c1377edad5fd69af8  dist/assets/index-BX3ZE4z0.js
-          bfdc8418d98b33726f33eaf56e44b7580a76f77120fe178c97969af3884e1a0b  dist/assets/index-DKYohTQw.css
-          2aefb14cafedcb68eee0add659d3361a7f781beb9b12a16b728dc7f25f243508  dist/assets/timing.worker-DxxpNEcb.js
-          1369e0f4b83f2afc5884e1068bdc76a4bf0eccfdb07be59c88d53489581cefd2  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
