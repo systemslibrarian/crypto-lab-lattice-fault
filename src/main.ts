@@ -388,15 +388,16 @@ app.innerHTML = `
       <div class="primer" role="note" aria-label="What's different this time">
         <h3>What's different this time</h3>
         <p class="small-text">
-          Attacks 1–2 needed a probe or a glitcher. This one needs only a <em>stopwatch</em>. The bug is
-          one line: Kyber decodes a coefficient with an integer divide <code>(2·v + q/2) / q</code>, and the
+          KyberSlash uses repeated timing observations. Whether the timing carries a usable signal
+          depends on the target build and measurement conditions. In the affected decoding code,
+          Kyber divided <code>(2·v + q/2) / q</code>, and the
           <em>dividend carries the secret</em>. When the compiler cannot emit a hardware divide — as on the
           Raspberry Pi 2 (Cortex-A7) build the KyberSlash paper attacks, where gcc's default ABI does not
           guarantee a divide instruction — it calls a software routine instead: a shift-subtract loop whose
           <strong>iteration count grows with the magnitude of the dividend</strong>.
           A larger dividend can take more loop iterations. Whether that difference reveals information depends on the target and what is measured.
-          (Cores that <em>do</em> have a divider leak too, just less: the Cortex-M4's hardware <code>udiv</code>
-          itself runs 2–12 cycles depending on its operands.)
+          The evaluated Cortex-M4's hardware <code>udiv</code> also had operand-dependent latency,
+          measured at 2–12 cycles. Other processors and builds require their own evidence.
         </p>
       </div>
 
@@ -433,7 +434,7 @@ app.innerHTML = `
       <p class="exhibit-ref">
         Real-world basis: Bernstein et al., <em>KyberSlash: Exploiting secret-dependent division timings in
         Kyber implementations</em>, 2024 — recovered ML-KEM keys on Cortex-M4 / Raspberry Pi; since patched
-        with constant-time arithmetic.
+        by replacing the known division on affected paths.
         <a href="https://kyberslash.cr.yp.to/" target="_blank" rel="noopener">kyberslash.cr.yp.to</a>
         ·
         <a href="https://eprint.iacr.org/2024/1049" target="_blank" rel="noopener">ePrint 2024/1049</a>
@@ -573,8 +574,8 @@ app.innerHTML = `
             over a real Kannan embedding — the <code>s₁</code> printed above is what lattice reduction
             actually returned, not a replay of the planted secret.</li>
           <li><strong>Simulated or reduced.</strong> The fault is injected in software; no glitcher is
-            involved. This exhibit signs with <em>one</em> polynomial, where ML-DSA-44 uses ℓ = 4 — the real
-            attack repeats the same reduction per polynomial. The challenge <code>c</code> is drawn by
+            involved. This exhibit uses <em>one</em> polynomial. ML-DSA-44 uses ℓ = 4, and the cited paper
+            did not evaluate a complete ML-DSA-44 signer. The challenge <code>c</code> is drawn by
             SampleInBall from a random seed rather than from a real commitment hash, because the page does
             not build <code>A</code>, <code>w₁</code> or the hint; consequently the second validity check,
             <code>‖r₀‖∞ ≥ γ₂ − β</code>, is not evaluated here. The in-browser LLL is capped at
@@ -590,15 +591,12 @@ app.innerHTML = `
         </ul>
       </div>
 
-      <div class="context-bar">
-        <strong>Countermeasures (paper, §7):</strong> check that the top <code>ε·n</code> coefficients of
-        <code>y</code> are not all zero — at <code>ε = 1/16</code> the check costs almost nothing, leaves the
-        distribution of <code>y</code> statistically indistinguishable, and pushes the attacker's lattice
-        past dimension <code>(1−ε)n</code>. Or generate <code>y</code>'s coefficients in a random order, so
-        an aborted loop no longer tells the attacker <em>which</em> <code>c⁻¹xⁱ</code> the relation is built
-        from. (If the buffer holds a common unknown constant instead of zero — the paper's Remark 3 — the
-        attacker just adds the all-ones vector to the generators, so "not zero-initialised" is not a
-        defence.)
+      <div class="context-bar" id="loop-abort-protection">
+        <strong>Countermeasure scope (paper, §7):</strong> a check for an all-zero suffix of
+        <code>y</code> addresses the simulated zero-tail fault. The proposed random generation order
+        changes which positions a fault can affect. Neither check establishes that nonce expansion
+        completed correctly. A real signer needs a completion check and fault testing on the
+        target implementation. A buffer initialized to a different value can still be faulty.
       </div>
 
       <p class="exhibit-ref">
@@ -636,8 +634,8 @@ app.innerHTML = `
             <tr><td>NTT power SCA</td><td>Shuffling, including protected permutation generation</td><td>Implementation-dependent; not measured here</td><td>Leakage-model-dependent; see shuffling research note</td></tr>
             <tr><td>z-bound rejection bypass</td><td>Sign-then-verify; other check skips need complementary checks</td><td>Implementation-dependent</td><td>Fault-model-dependent; see research note</td></tr>
             <tr><td>KyberSlash timing</td><td>Use a constant-time implementation on the target processor</td><td>Target-dependent. No overhead measured in this lesson.</td><td>Check the implementation and target processor</td></tr>
-            <tr><td>Loop-abort on the nonce y</td><td>Reject y whose top ε·n coefficients are all zero</td><td>Small/implementation-dependent; not measured here</td><td>Available</td></tr>
-            <tr><td>Loop-abort on the nonce y</td><td>Sample y's coefficients in random order</td><td>Implementation-dependent; not measured here</td><td>Available</td></tr>
+            <tr><td>Loop-abort on the nonce y</td><td>Check a zero suffix in the modeled fault</td><td>Not measured here</td><td>Zero-tail model only</td></tr>
+            <tr><td>Loop-abort on the nonce y</td><td>Evaluate random generation order and verify completion</td><td>Not measured here</td><td>Requires target fault testing</td></tr>
           </tbody>
         </table>
       </div>

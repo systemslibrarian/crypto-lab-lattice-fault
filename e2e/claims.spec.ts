@@ -548,3 +548,21 @@ test('attack 4 failure path: past the in-browser cap the lattice step is skipped
   expect(text, 'a skipped lattice step must not claim recovered coefficients').not.toContain('Recovered s₁');
   expect(text).not.toContain('full key recovery');
 });
+
+test('countermeasure labels keep the zero-tail and processor scope visible', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  await page.locator('#reveal-3 > summary').click();
+  await expect(page.locator('#attack-3')).toContainText('Other processors and builds require their own evidence');
+  await expect(page.locator('#timing-results')).toHaveText('No modeled divide-cycle counts yet.');
+  await page.locator('#reveal-4 > summary').click();
+  const note = page.locator('#loop-abort-protection');
+  await expect(note).toBeVisible();
+  await expect(note).toContainText('addresses the simulated zero-tail fault');
+  await expect(note).toContainText('needs a completion check and fault testing');
+  await expect(page.locator('#loopabort-results')).toHaveText('No faulty signature collected yet.');
+  await expect(page.locator('#attack-5 tr').filter({ hasText: 'Zero-tail model only' })).toHaveCount(1);
+  const scan = await new AxeBuilder({ page }).include('#loop-abort-protection')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

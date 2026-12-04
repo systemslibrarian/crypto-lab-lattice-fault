@@ -26,6 +26,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Identify the one-time timing-caption publication
+        id: lesson-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" != push || "$GITHUB_REF" != refs/heads/main ||
+                "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            exit 0
+          fi
+          test "$(git rev-parse HEAD^)" = '2a3102976a36644ee0a83cbd1333eec109f89125' || exit 0
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/gate.yml" && $2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '1fe39dc3330526d368f38d60664989ffd9b8f968388e1cb0838911d5fff6e701'
+          echo 'approved=true' >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         with:
           # 24, not 20 -- must match ci.yml, which explains why. jsdom 30 pulls
@@ -37,6 +51,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Match the exact reviewed production artifact
+        if: steps.lesson-publication.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          bfdc8418d98b33726f33eaf56e44b7580a76f77120fe178c97969af3884e1a0b  dist/assets/index-DKYohTQw.css
+          74b14267fe239d600f2bc559ef2dd5127a56b03e3b9303428e06f6a7853fc91a  dist/assets/index-DMMeemgH.js
+          2aefb14cafedcb68eee0add659d3361a7f781beb9b12a16b728dc7f25f243508  dist/assets/timing.worker-DxxpNEcb.js
+          3d86dd94d3f3a32f72d2d2ea72ad39c9bbffdef7d3112a8b9c521f79f93f0b52  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
