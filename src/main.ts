@@ -44,20 +44,18 @@ app.innerHTML = `
       <aside class="cl-hero-why" aria-label="Why it matters">
         <span class="cl-hero-why-label">WHY IT MATTERS</span>
         <p class="cl-hero-why-text">
-          A cipher can be believed secure on paper and still fall on a real chip. Deployments that
-          only check the math ship keys an attacker can extract with a probe or a glitch — implementation
-          security is a separate requirement that has to be earned in hardware.
+          A scheme can be believed secure on paper while an implementation still leaks. Assess
+          power, faults and observable response times for the device and build you deploy.
         </p>
       </aside>
       <button id="theme-toggle" class="theme-toggle" style="position: absolute; top: 0; right: 0" aria-label="Switch to light mode">🌙</button>
     </header>
 
     <section class="sim-warning" role="note">
-      ⚠ SIMULATED — no probe, glitcher or target device is involved; the physical half of every
-      attack is stood up in software here, and real attacks require physical access, specialized
-      equipment and significant expertise. Where an exhibit performs genuine cryptographic
-      computation rather than a model of one, it says so on the exhibit. ML-KEM and ML-DSA are not
-      mathematically broken; these are implementation attacks.
+      ⚠ SIMULATED — the browser models device behavior in software. Measuring power or injecting a
+      physical fault can require access to the device. Timing can be measured from outside the device
+      when its response-time differences remain observable. Each exhibit identifies the operations
+      it computes and the effects it simulates. These are attacks on implementations.
     </section>
 
     <nav class="toc panel" aria-label="Tour of the four attacks">
@@ -381,7 +379,7 @@ app.innerHTML = `
         <div>
           <p class="kicker">SIMULATED • timing side-channel</p>
           <h2>ATTACK 3: KYBERSLASH — TIMING SIDE-CHANNEL</h2>
-          <p>A single secret-dependent integer division runs for a different number of cycles depending on the secret; constant-time code makes every division cost the same.</p>
+          <p>On affected builds, a division with a secret-dependent operand can take a variable number of cycles. The protected model represents code that avoids secret-dependent timing.</p>
         </div>
       </div>
 
@@ -402,14 +400,16 @@ app.innerHTML = `
       </div>
 
       <p class="attacker-story">
-        <strong>You are the attacker:</strong> the target signs or decapsulates on request and you can
+        <strong>You are the attacker:</strong> the target decapsulates on request and you can
         measure how long each call takes. The real attack uses crafted ciphertexts, whole-decapsulation
         timings and target-specific statistical inference before key recovery. This page skips those stages:
         it plants two operand classes and plots only their modeled divide-cycle counts.
       </p>
 
       <div class="sim-warning" role="note">
-        ⚠ SIMULATED — real exploitation needs repeated timing capture from the target hardware. Browser timers are much noisier.
+        ⚠ SIMULATED — the chart compares modeled step counts. The paper reports measuring
+        decapsulation response times from a separate device over a serial link. Timing evidence
+        depends on the build and measurement conditions.
       </div>
 
       <div class="button-row">
@@ -666,7 +666,7 @@ app.innerHTML = `
         <div class="panel inset-panel">
           <h3>Takeaway</h3>
           <ul>
-            <li>ML-KEM and ML-DSA survive the mathematical attack surface.</li>
+            <li>The examples concern implementation behavior. Their evidence is specific to each implementation and measurement or fault model.</li>
             <li>Physical side-channels and fault attacks remain relevant on embedded hardware.</li>
             <li>PQC migration must include masking, constant-time code, and fault checks.</li>
           </ul>
