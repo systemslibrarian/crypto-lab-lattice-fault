@@ -320,58 +320,47 @@ test('attack 2: key recovery reports a rate that matches its own coefficient cou
 // Attack 3 — KyberSlash divide-timing clusters
 // ---------------------------------------------------------------------------
 
-test('timing model compares the two planted dividend classes', async ({
-  page,
-}) => {
-  await open(page);
+test('timing model compares the two planted dividend classes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('.');
+  await page.locator('#reveal-3 > summary').click();
 
-  const cyclesLine = (text: string, label: string) =>
-    grab(
-      text,
-      new RegExp(
-        `${label}: small-dividend class ≈ ([\\d.]+) cycles, large-dividend class ≈ ([\\d.]+) cycles, separation = ([\\d.]+) cycles — (.+?)\\.`,
-      ),
-    );
+  const status = page.locator('#timing-results');
+  const chart = page.locator('#timing-chart-model');
+  const variable = page.getByRole('button', { name: 'Run Variable-Step Model' });
+  const fixed = page.getByRole('button', { name: 'Run Fixed-Step Model' });
 
-  await page.locator('#run-vulnerable-btn').click();
-  await expect(page.locator('#timing-results')).toContainText('Vulnerable divide', { timeout: 120_000 });
-
-  const afterVulnerable = await panel(page, '#timing-results');
-  const vulnerable = cyclesLine(afterVulnerable, 'Vulnerable divide');
-  const vulnSmall = Number(vulnerable[1]);
-  const vulnLarge = Number(vulnerable[2]);
-  const vulnGap = Number(vulnerable[3]);
-  // The separation is the gap between the two class means it just printed
-  // (each figure is rounded to 0.1, so allow one ulp of display rounding).
-  expect(Math.abs(vulnGap - Math.abs(vulnLarge - vulnSmall))).toBeLessThanOrEqual(0.11);
-  expect(vulnGap, 'the variable-step model must differ by planted class').toBeGreaterThan(0);
-  expect(vulnerable[4]).toBe('the planted classes separate in this model');
-  const vulnerableColours = await canvasColours(page, '#timing-canvas');
-  expect(vulnerableColours).toBeGreaterThan(2);
-
-  await page.locator('#run-constant-btn').click();
-  await expect(page.locator('#timing-results')).toContainText('Constant-time divide', { timeout: 120_000 });
-
-  const afterConstant = await panel(page, '#timing-results');
-  const constant = cyclesLine(afterConstant, 'Constant-time divide');
-  const constSmall = Number(constant[1]);
-  const constLarge = Number(constant[2]);
-  const constGap = Number(constant[3]);
-
-  // The countermeasure's whole claim: the two classes now cost the same.
-  expect(Math.abs(constLarge - constSmall)).toBeLessThanOrEqual(0.1);
-  expect(Math.abs(constGap - Math.abs(constLarge - constSmall))).toBeLessThanOrEqual(0.11);
-  expect(constGap).toBeLessThan(vulnGap);
-  expect(constant[4]).toBe('the planted classes overlap in this model');
-
-  // The comparison paragraph must quote the two figures it is comparing.
-  const comparison = grab(
-    afterConstant,
-    /Comparison: the variable-step model separates the two planted classes by ([\d.]+) cycles; the fixed-step model reduces that gap to ([\d.]+) cycles — the two classes have the same modeled cycle count/,
+  await expect(status).toHaveText('No modeled step counts yet.');
+  await expect(chart).toHaveText('No model shown yet.');
+  await variable.click();
+  await expect(status).toContainText(
+    'Variable-step divide: small-dividend mean 1.0, large-dividend mean 2.0, mean gap 1.0 modeled steps.',
   );
-  expect(Number(comparison[1])).toBe(vulnGap);
-  expect(Number(comparison[2])).toBe(constGap);
-  await expect(page.getByRole('img', { name: 'Histogram of modeled restoring-division cycles for two planted dividend classes' })).toBeVisible();
+  await expect(status).toContainText('Run both models');
+  await expect(chart).toHaveText('Showing: Variable-step divide.');
+  const variablePlot = await page.locator('#timing-canvas').evaluate(
+    (canvas: HTMLCanvasElement) => canvas.toDataURL(),
+  );
+
+  await fixed.click();
+  await expect(status).toContainText(
+    'Fixed-step control: small-dividend mean 3.0, large-dividend mean 3.0, mean gap 0.0 modeled steps.',
+  );
+  await expect(status).toContainText('by construction');
+  await expect(chart).toHaveText('Showing: Fixed-step control.');
+  await expect(page.getByRole('img', { name: /Fixed-step control: modeled operation steps/ })).toBeVisible();
+  const fixedPlot = await page.locator('#timing-canvas').evaluate(
+    (canvas: HTMLCanvasElement) => canvas.toDataURL(),
+  );
+  expect(fixedPlot).not.toBe(variablePlot);
+
+  await variable.click();
+  await expect(chart).toHaveText('Showing: Variable-step divide.');
+  await expect(status).toContainText('Fixed-step control');
+  const backToVariable = await page.locator('#timing-canvas').evaluate(
+    (canvas: HTMLCanvasElement) => canvas.toDataURL(),
+  );
+  expect(backToVariable).toBe(variablePlot);
 
   const { violations } = await new AxeBuilder({ page }).include('#attack-3')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -554,7 +543,7 @@ test('countermeasure labels keep the zero-tail and processor scope visible', asy
   await page.goto('.');
   await page.locator('#reveal-3 > summary').click();
   await expect(page.locator('#attack-3')).toContainText('Other processors and builds require their own evidence');
-  await expect(page.locator('#timing-results')).toHaveText('No modeled divide-cycle counts yet.');
+  await expect(page.locator('#timing-results')).toHaveText('No modeled step counts yet.');
   await page.locator('#reveal-4 > summary').click();
   const note = page.locator('#loop-abort-protection');
   await expect(note).toBeVisible();

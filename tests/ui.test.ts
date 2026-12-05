@@ -195,21 +195,21 @@ describe('Attack 2 — signing + recovery panels', () => {
   }, 60000);
 });
 
-describe('Attack 3 — divide-cycle clusters update the report', () => {
+describe('Attack 3 — modeled step counts update the report', () => {
   it('running the vulnerable model fills the panel and draws the cluster histogram', async () => {
     const before = drawCalls('#timing-canvas').fillRect ?? 0;
     $<HTMLButtonElement>('#run-vulnerable-btn').click();
-    await waitFor(() => /Vulnerable divide/.test(text('#timing-results')), 30000);
-    // The report describes the two secret classes in divide cycles.
-    expect(text('#timing-results')).toMatch(/cycles/);
+    await waitFor(() => /Variable-step divide/.test(text('#timing-results')), 30000);
+    // The report compares mean step counts for the two planted classes.
+    expect(text('#timing-results')).toMatch(/mean gap .* steps/);
     // The histogram bars were rendered (fillRect per non-empty bin).
     expect(drawCalls('#timing-canvas').fillRect ?? 0).toBeGreaterThan(before);
   }, 30000);
 
-  it('the constant-time model collapses the clusters (near-zero separation)', async () => {
+  it('the fixed-step model assigns a mean of three steps to both classes', async () => {
     $<HTMLButtonElement>('#run-constant-btn').click();
-    await waitFor(() => /Constant-time divide/.test(text('#timing-results')), 30000);
-    expect(text('#timing-results')).toMatch(/one hump|no leak/);
+    await waitFor(() => /Fixed-step control: small-dividend mean/.test(text('#timing-results')), 30000);
+    expect(text('#timing-results').replace(/\s+/g, ' ')).toContain('small-dividend mean 3.0, large-dividend mean 3.0, mean gap 0.0 modeled steps');
   }, 30000);
 });
 

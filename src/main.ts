@@ -379,7 +379,7 @@ app.innerHTML = `
         <div>
           <p class="kicker">SIMULATED • timing side-channel</p>
           <h2>ATTACK 3: KYBERSLASH — TIMING SIDE-CHANNEL</h2>
-          <p>On affected builds, a division with a secret-dependent operand can take a variable number of cycles. The protected model represents code that avoids secret-dependent timing.</p>
+          <p>On affected builds, a division with a secret-dependent operand can take a variable number of cycles. The fixed-step teaching control assigns the same operation count to every input.</p>
         </div>
       </div>
 
@@ -403,34 +403,33 @@ app.innerHTML = `
         <strong>You are the attacker:</strong> the target decapsulates on request and you can
         measure how long each call takes. The real attack uses crafted ciphertexts, whole-decapsulation
         timings and target-specific statistical inference before key recovery. This page skips those stages:
-        it plants two operand classes and plots only their modeled divide-cycle counts.
+        it plants two operand classes and plots only their modeled operation counts.
       </p>
 
       <div class="sim-warning" role="note">
-        ⚠ SIMULATED — the chart compares modeled step counts. The paper reports measuring
+        ⚠ SIMULATED — the chart compares model steps, not processor cycles. The paper reports measuring
         decapsulation response times from a separate device over a serial link. Timing evidence
         depends on the build and measurement conditions.
       </div>
 
       <div class="button-row">
-        <button id="run-vulnerable-btn">Run Divide Model — Vulnerable</button>
-        <button id="run-constant-btn">Run Divide Model — Constant Time</button>
+        <button id="run-vulnerable-btn">Run Variable-Step Model</button>
+        <button id="run-constant-btn">Run Fixed-Step Model</button>
       </div>
-      <canvas id="timing-canvas" width="600" height="240" role="img" aria-label="Histogram of modeled restoring-division cycles for two planted dividend classes"></canvas>
+      <canvas id="timing-canvas" width="600" height="240" role="img" aria-label="Modeled operation steps for two planted dividend classes"></canvas>
       <figcaption class="chart-legend">
-        <span class="axes">X: modeled divide cycles (restoring shift-subtract steps) &nbsp;·&nbsp; Y: count</span>
+        <span id="timing-chart-model" class="axes">No model shown yet.</span>
+        <span class="axes">X: modeled operation steps &nbsp;·&nbsp; Y: samples</span>
         <span class="swatch" style="--c:#00d4ff">planted class 0 (small dividend)</span>
         <span class="swatch" style="--c:#ff3366">planted class 1 (large dividend)</span>
       </figcaption>
       <div class="context-bar">
-        <strong>Why a histogram, not wall-clock:</strong> in-browser timers are quantized and Spectre-throttled,
-        so <code>performance.now()</code> often hides or even inverts the gap. So we plot the <em>modeled divide-cycle
-        count</em> from the real restoring-division routine instead. On a target that calls a software divide
-        routine these two planted classes are separated in the model; the “constant-time” histogram is flat
-        by construction. Neither result proves a compiled patch constant-time on a target — inspect the
-        compiler output and run target-specific timing tests.
+        The variable-step model counts restoring-division loop steps for the planted operands.
+        The fixed-step control assigns three operations to each operand. These counts illustrate how
+        work can vary with the input. They cannot establish processor latency, countermeasure overhead,
+        or constant-time behavior on a target. Check the compiler output and measure the target build.
       </div>
-      <div id="timing-results" class="result-box" aria-live="polite">No modeled divide-cycle counts yet.</div>
+      <div id="timing-results" class="result-box" aria-live="polite">No modeled step counts yet.</div>
       <p class="exhibit-ref">
         Real-world basis: Bernstein et al., <em>KyberSlash: Exploiting secret-dependent division timings in
         Kyber implementations</em>, 2024 — recovered ML-KEM keys on Cortex-M4 / Raspberry Pi; since patched
@@ -1089,6 +1088,7 @@ const cpaCanvas = must<HTMLCanvasElement>('#cpa-canvas');
 const cpaGrowthCanvas = must<HTMLCanvasElement>('#cpa-growth-canvas');
 const rejectionCanvas = must<HTMLCanvasElement>('#rejection-canvas');
 const timingCanvas = must<HTMLCanvasElement>('#timing-canvas');
+const timingChartModel = must<HTMLSpanElement>('#timing-chart-model');
 const nonceCanvas = must<HTMLCanvasElement>('#nonce-canvas');
 const dimensionCanvas = must<HTMLCanvasElement>('#dimension-canvas');
 const traceHover = must<HTMLDivElement>('#trace-hover');
@@ -1472,53 +1472,45 @@ async function runRecovery(): Promise<void> {
 }
 
 const CLUSTER_REPETITIONS = 4000;
-const CLUSTER_BINS = 40;
+const timingLabels = {
+  vulnerable: 'Variable-step divide',
+  'constant-time': 'Fixed-step control',
+} satisfies Record<TimingKey, string>;
 
-/**
- * Draw the two clusters of divide-cycle counts as an overlaid histogram.
- * The small- and large-dividend classes have distinct colors, and overlapping
- * modeled cycle counts show through as an overlap between the bars.
- */
-function drawClusterHistogram(experiment: ClusterExperiment | undefined): void {
+/** Plot integer step counts on a shared scale across both models. */
+function drawClusterHistogram(experiment: ClusterExperiment, kind: TimingKey): void {
   const ctx = clearPlot(timingCanvas);
-  if (!experiment) {
-    return;
+  const title = timingLabels[kind];
+  timingChartModel.textContent = `Showing: ${title}.`;
+  timingCanvas.setAttribute('aria-label', `${title}: modeled operation steps for two planted dividend classes`);
+
+  const maxSteps = Math.max(3, ...experiment.small, ...experiment.large);
+  const binCounts = (values: number[]): number[] => {
+    const bins = Array<number>(maxSteps).fill(0);
+    for (const n of values) bins[n - 1] += 1;
+    return bins;
+  };
+
+  const small = binCounts(experiment.small);
+  const large = binCounts(experiment.large);
+  const peak = Math.max(experiment.small.length, experiment.large.length, 1);
+  const plotBottom = timingCanvas.height - 27;
+  const binWidth = (timingCanvas.width - 24) / maxSteps;
+  const barWidth = binWidth * 0.24;
+
+  for (let i = 0; i < maxSteps; i += 1) {
+    const x = 12 + (i + 0.5) * binWidth;
+    const smallHeight = (small[i] / peak) * (plotBottom - 12);
+    const largeHeight = (large[i] / peak) * (plotBottom - 12);
+    ctx.fillStyle = '#00d4ff';
+    ctx.fillRect(x - barWidth, plotBottom - smallHeight, barWidth, smallHeight);
+    ctx.fillStyle = '#ff3366';
+    ctx.fillRect(x, plotBottom - largeHeight, barWidth, largeHeight);
+    ctx.fillStyle = '#e7f7ee';
+    ctx.textAlign = 'center';
+    ctx.font = '16px monospace';
+    ctx.fillText(String(i + 1), x, plotBottom + 19);
   }
-  const all = [...experiment.small, ...experiment.large];
-  const min = Math.min(...all);
-  const max = Math.max(...all);
-  const span = Math.max(max - min, 1);
-  const binWidth = span / CLUSTER_BINS;
-
-  const bin = (values: number[]): number[] => {
-    const out = new Array<number>(CLUSTER_BINS).fill(0);
-    values.forEach((value) => {
-      const idx = clamp(Math.floor((value - min) / binWidth), 0, CLUSTER_BINS - 1);
-      out[idx] += 1;
-    });
-    return out;
-  };
-
-  const smallBins = bin(experiment.small);
-  const largeBins = bin(experiment.large);
-  const peak = Math.max(...smallBins, ...largeBins, 1);
-  const usableH = timingCanvas.height - 30;
-  const barW = (timingCanvas.width - 24) / CLUSTER_BINS;
-
-  const drawBars = (bins: number[], color: string): void => {
-    ctx.fillStyle = color;
-    bins.forEach((count, i) => {
-      if (count === 0) return;
-      const x = 12 + i * barW;
-      const h = (count / peak) * usableH;
-      ctx.fillRect(x, timingCanvas.height - 12 - h, Math.max(barW - 1, 1), h);
-    });
-  };
-
-  // Small dividends in cyan and large dividends in red; drawn
-  // semi-transparent so overlap (the constant-time case) is visible.
-  drawBars(smallBins, 'rgba(0, 212, 255, 0.62)');
-  drawBars(largeBins, 'rgba(255, 51, 102, 0.62)');
 }
 
 function renderTimingReport(): void {
@@ -1528,19 +1520,14 @@ function renderTimingReport(): void {
   const line = (label: string, x?: ClusterExperiment): string => {
     if (!x) return '';
     const gap = Math.abs(x.meanLarge - x.meanSmall);
-    return `<p><strong>${label}:</strong> small-dividend class ≈ ${formatNumber(x.meanSmall, 1)} cycles,
-      large-dividend class ≈ ${formatNumber(x.meanLarge, 1)} cycles, separation = ${formatNumber(gap, 1)} cycles —
-      ${x.separated ? 'the planted classes separate in this model' : 'the planted classes overlap in this model'}.</p>`;
+    return `<p><strong>${label}:</strong> small-dividend mean ${formatNumber(x.meanSmall, 1)},
+      large-dividend mean ${formatNumber(x.meanLarge, 1)}, mean gap ${formatNumber(gap, 1)} modeled steps.</p>`;
   };
 
-  const blocks = [line('Vulnerable divide', vulnerable), line('Constant-time divide', constant)].filter(Boolean);
-
+  const blocks = [line(timingLabels.vulnerable, vulnerable), line(timingLabels['constant-time'], constant)].filter(Boolean);
   const comparison = vulnerable && constant
-    ? `<p><strong>Comparison:</strong> the variable-step model separates the two planted classes by
-       ${formatNumber(Math.abs(vulnerable.meanLarge - vulnerable.meanSmall), 1)} cycles; the fixed-step
-       model reduces that gap to ${formatNumber(Math.abs(constant.meanLarge - constant.meanSmall), 1)} cycles —
-       the two classes have the same modeled cycle count.</p>`
-    : '<p>Run both models to compare class separation under variable and fixed step counts.</p>';
+    ? '<p>The fixed-step control uses three steps for every sample by construction.</p>'
+    : '<p>Run both models to compare their mean gaps.</p>';
 
   timingResults.innerHTML = blocks.join('') + comparison;
 }
@@ -1575,14 +1562,15 @@ function runClusterInWorker(kind: TimingKey): Promise<ClusterExperiment> {
 async function runTiming(kind: TimingKey): Promise<void> {
   vulnerableButton.disabled = true;
   constantButton.disabled = true;
-  timingResults.innerHTML = `<p>Running ${CLUSTER_REPETITIONS.toLocaleString()} ${kind} divides in a worker…</p>`;
+  timingResults.innerHTML = `<p>Running the ${timingLabels[kind].toLowerCase()} model…</p>`;
   await nextFrame();
   try {
-    timingState[kind] = await runClusterInWorker(kind);
-    // Show the just-run experiment; if both exist, prefer the vulnerable one so
-    // the separated clusters remain visible.
-    drawClusterHistogram(timingState.vulnerable ?? timingState[kind]);
+    const result = await runClusterInWorker(kind);
+    timingState[kind] = result;
+    drawClusterHistogram(result, kind);
     renderTimingReport();
+  } catch {
+    timingResults.textContent = 'The model did not finish. Run it again to get a new result.';
   } finally {
     vulnerableButton.disabled = false;
     constantButton.disabled = false;
@@ -1874,6 +1862,6 @@ runLoopAbortButton.addEventListener('click', () => {
 });
 
 void generateTraces();
-drawClusterHistogram(undefined);
+clearPlot(timingCanvas);
 renderRejectionLogs();
 refreshAbortViews();
