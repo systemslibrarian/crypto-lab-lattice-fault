@@ -40,3 +40,53 @@ test('timing and physical access are distinct assumptions', async ({ page }) => 
     .analyze();
   expect(violations).toEqual([]);
 });
+
+
+test('the timing chart retires earlier evidence while a rerun is pending or fails', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('./');
+  await page.locator('#reveal-3 > summary').click();
+  const variable = page.getByRole('button', { name: 'Run Variable-Step Model' });
+  const fixed = page.getByRole('button', { name: 'Run Fixed-Step Model' });
+  const chart = page.locator('#timing-chart-model');
+  const status = page.locator('#timing-results');
+  await variable.click();
+  await expect(chart).toHaveText('Showing: Variable-step divide.');
+  const priorPlot = await page.locator('#timing-canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+
+  await page.evaluate(() => {
+    const OriginalWorker = window.Worker;
+    window.Worker = class extends EventTarget {
+      constructor() {
+        super();
+        window.Worker = OriginalWorker;
+      }
+      postMessage(): void {
+        window.addEventListener('fail-classroom-timing-rerun', () => {
+          this.dispatchEvent(new ErrorEvent('error', { error: new Error('Classroom worker did not finish') }));
+        }, { once: true });
+        document.documentElement.dataset.classroomTimingPaused = 'yes';
+      }
+      terminate(): void {}
+    } as unknown as typeof Worker;
+  });
+
+  await variable.click();
+  await expect(fixed).toBeDisabled();
+  await expect(chart).toHaveText('Model running. No current chart.');
+  await expect(page.getByRole('img', { name: 'No timing model chart is currently shown' })).toBeVisible();
+  const pendingPlot = await page.locator('#timing-canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  expect(pendingPlot).not.toBe(priorPlot);
+  await expect(page.locator('html')).toHaveAttribute('data-classroom-timing-paused', 'yes');
+  await page.evaluate(() => window.dispatchEvent(new Event('fail-classroom-timing-rerun')));
+  await expect(chart).toHaveText('Model incomplete. No current chart.');
+  await expect(status).toContainText('The model did not finish');
+
+  await fixed.click();
+  await expect(chart).toHaveText('Showing: Fixed-step control.');
+  await expect(status).toContainText('mean gap 0.0 modeled steps');
+  await expect(status).not.toContainText('Variable-step divide:');
+  await variable.click();
+  await expect(chart).toHaveText('Showing: Variable-step divide.');
+  await expect(status).toContainText('mean gap 1.0 modeled steps');
+});

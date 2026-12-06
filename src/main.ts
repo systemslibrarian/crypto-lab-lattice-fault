@@ -1562,6 +1562,10 @@ function runClusterInWorker(kind: TimingKey): Promise<ClusterExperiment> {
 async function runTiming(kind: TimingKey): Promise<void> {
   vulnerableButton.disabled = true;
   constantButton.disabled = true;
+  delete timingState[kind];
+  clearPlot(timingCanvas);
+  timingCanvas.setAttribute('aria-label', 'No timing model chart is currently shown');
+  timingChartModel.textContent = 'Model running. No current chart.';
   timingResults.innerHTML = `<p>Running the ${timingLabels[kind].toLowerCase()} model…</p>`;
   await nextFrame();
   try {
@@ -1570,6 +1574,7 @@ async function runTiming(kind: TimingKey): Promise<void> {
     drawClusterHistogram(result, kind);
     renderTimingReport();
   } catch {
+    timingChartModel.textContent = 'Model incomplete. No current chart.';
     timingResults.textContent = 'The model did not finish. Run it again to get a new result.';
   } finally {
     vulnerableButton.disabled = false;
