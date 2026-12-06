@@ -492,13 +492,13 @@ app.innerHTML = `
         <p class="small-text">
           Nothing here makes <code>y</code> computable from public data, and nothing here is about the
           per-signature randomness <code>rnd</code>. FIPS 204 Algorithm 7 derives the nonce seed as
-          <code>ρ″ ← H(K ‖ rnd ‖ μ)</code>, and <code>K</code> is a 32-byte seed stored <em>inside the
-          private key</em> — so <code>y</code> stays unpredictable to an attacker whatever <code>rnd</code>
-          is. That is precisely why FIPS 204's <strong>deterministic variant</strong>, which sets
-          <code>rnd = 0³²</code>, is an approved mode and remains secure: the secrecy comes from
-          <code>K</code>, not from <code>rnd</code>. (FIPS 204 does warn that the deterministic variant makes
-          fault attacks — like this one — harder to mitigate, which is a different concern from
-          predictability.) The loop-abort fault does not make <code>y</code> predictable. It makes
+          <code>ρ″ ← H(K ‖ rnd ‖ μ, 64)</code>, where <code>H</code> is SHAKE256, the result is 64 bytes,
+          and <code>K</code> is a 32-byte seed stored inside the private key. The default hedged
+          variant uses fresh <code>rnd</code>. The optional deterministic variant uses 32 zero bytes
+          for <code>rnd</code> and still derives <code>y</code> from secret <code>K</code>.
+          <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204 §3.4 and Algorithm 7</a>
+          specify the variant and caution that mitigating side-channel and fault attacks can be harder
+          with deterministic signing. The loop-abort fault makes
           <code>y</code> mostly <em>zero</em>, which is a different and much sharper weapon.
         </p>
       </div>
@@ -667,7 +667,7 @@ app.innerHTML = `
           <ul>
             <li>The examples concern implementation behavior. Their evidence is specific to each implementation and measurement or fault model.</li>
             <li>Physical side-channels and fault attacks remain relevant on embedded hardware.</li>
-            <li>PQC migration must include masking, constant-time code, and fault checks.</li>
+            <li>Evaluate timing, physical leakage, and fault exposure on the deployment target. Choose and test countermeasures for the exposures that apply.</li>
           </ul>
         </div>
         <div class="panel inset-panel">
