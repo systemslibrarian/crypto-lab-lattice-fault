@@ -54,7 +54,7 @@ context and sources, not the simulated attack engine.
 - Side-channel and fault resistance is a certification concern for **smartcards, secure elements, and HSMs** (Common Criteria, FIPS 140-3).
 - **Embedded and IoT PQC deployments** on ARM Cortex-M/A class parts are the exact targets the cited attacks use.
 - **Platform-trust and secure-boot modules** adopting ML-KEM/ML-DSA need protections chosen and tested for their device, implementation, and exposure.
-- The exhibits reconstruct **published academic attacks** (CHES 2017, ePrint 2025/195, SAC 2016, and KyberSlash) that shaped these requirements.
+- The exhibits illustrate implementation risks studied at CHES 2017 and SAC 2016, in ePrint 2025/195, and in the KyberSlash paper. Each exhibit uses a simplified classroom model.
 
 ## How to Run Locally
 
@@ -77,8 +77,10 @@ npm run dev
 
 The standards themselves — [FIPS 203 (ML-KEM)](https://csrc.nist.gov/pubs/fips/203/final) and
 [FIPS 204 (ML-DSA)](https://csrc.nist.gov/pubs/fips/204/final), both finalized in 2024 — are not under
-attack here. Each exhibit is a simplified, browser-friendly reconstruction of a published
-*implementation* attack:
+attack here. The table identifies the research behind each classroom model. The browser uses
+simplified simulations: its power traces are synthetic, and its timing chart compares
+modeled operation counts on planted operand classes. These exercises illustrate selected
+implementation-risk mechanisms from the papers.
 
 | Exhibit | Real-world basis |
 | --- | --- |
