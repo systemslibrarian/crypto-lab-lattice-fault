@@ -2,6 +2,9 @@ import { Q } from './ntt';
 
 const HALF_Q = Math.floor(Q / 2);
 const QUARTER_Q = Math.floor(Q / 4);
+// The rounded one-bit interval starts at ceil(q / 4). After adding
+// floor(q / 4), its first value is ceil(q / 2) for the ML-KEM modulus.
+const BIT_THRESHOLD = Math.ceil(Q / 2);
 
 function normalize(value: number): number {
   const reduced = value % Q;
@@ -11,13 +14,13 @@ function normalize(value: number): number {
 /**
  * ML-KEM message decoding — vulnerable version.
  * Decodes a coefficient v to a message bit.
- * Rounds v / (q/2) to 0 or 1.
+ * Rounds 2v / q to the nearest integer and takes the result modulo 2.
  *
  * VULNERABLE: uses branch that may differ in timing.
  */
 export function decodeMessageBitVulnerable(v: number): number {
   const adjusted = normalize(v + QUARTER_Q);
-  return adjusted < HALF_Q ? 0 : 1;
+  return adjusted < BIT_THRESHOLD ? 0 : 1;
 }
 
 /**
@@ -26,7 +29,7 @@ export function decodeMessageBitVulnerable(v: number): number {
  */
 export function decodeMessageBitConstantTime(v: number): number {
   const adjusted = normalize(v + QUARTER_Q);
-  const diff = adjusted - HALF_Q;
+  const diff = adjusted - BIT_THRESHOLD;
   return ((diff >> 31) + 1) & 1;
 }
 

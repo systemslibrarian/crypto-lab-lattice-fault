@@ -10,16 +10,12 @@ import {
 } from '../src/timing';
 
 describe('message-bit decoding (KyberSlash, Attack 3)', () => {
-  it('the constant-time decoder agrees with the vulnerable one on every coefficient', () => {
+  it('both message-bit decoders match FIPS 203 for every coefficient', () => {
     for (let v = 0; v < Q; v += 1) {
-      expect(decodeMessageBitConstantTime(v)).toBe(decodeMessageBitVulnerable(v));
-    }
-  });
-
-  it('decodes to a clean 0/1 bit', () => {
-    for (let v = 0; v < Q; v += 13) {
-      const bit = decodeMessageBitVulnerable(v);
-      expect(bit === 0 || bit === 1).toBe(true);
+      // Compress_1 in §4.2.1, Eq. (4.7): round the rational 2v/q, then reduce mod 2.
+      const expected = Math.floor((4 * v + Q) / (2 * Q)) % 2;
+      expect(decodeMessageBitVulnerable(v), `branch decoder, v=${v}`).toBe(expected);
+      expect(decodeMessageBitConstantTime(v), `bitwise decoder, v=${v}`).toBe(expected);
     }
   });
 });
