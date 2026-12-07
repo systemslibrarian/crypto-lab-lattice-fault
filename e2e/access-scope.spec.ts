@@ -108,3 +108,23 @@ test('the timing chart retires earlier evidence while a rerun is pending or fail
   await expect(chart).toHaveText('Showing: Variable-step divide.');
   await expect(status).toContainText('mean gap 1.0 modeled steps');
 });
+
+test('loop-abort scope separates one norm check and the sampled challenge from broader claims', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('./');
+  await page.locator('#reveal-4 > summary').click();
+  const scope = page.locator('#loop-abort-verdict-scope');
+  await expect(scope).toBeVisible();
+  await expect(scope).toContainText('only that this bound was met');
+  await expect(scope).toContainText('also checks other signing conditions');
+  await expect(scope).toContainText('fixed number of nonzero coefficients');
+  await expect(scope.getByRole('link', { name: 'FIPS 204' })).toBeVisible();
+  const slider = page.locator('#abort-slider');
+  await slider.focus();
+  await slider.press('End');
+  await expect(page.locator('#abort-value')).toHaveText('256');
+  await expect(page.locator('#loopabort-results')).toHaveText('No faulty signature collected yet.');
+  const scan = await new AxeBuilder({ page }).include('#loop-abort-verdict-scope')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

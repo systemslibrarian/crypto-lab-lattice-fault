@@ -558,6 +558,11 @@ app.innerHTML = `
         coefficient the fault steals moves this relation down into range.
       </div>
 
+      <p class="context-bar" id="loop-abort-verdict-scope">This model checks the <code>z</code> norm.
+        A passing result establishes only that this bound was met. <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf">FIPS 204</a>
+        Algorithm 7 also checks other signing conditions. Algorithm 29 uses a challenge with a fixed number of nonzero coefficients,
+        so a probability computed for uniformly random ring elements does not establish this challenge’s invertibility rate.</p>
+
       <div id="loopabort-results" class="result-box" aria-live="polite">No faulty signature collected yet.</div>
 
       <div class="honesty-box" role="note" aria-label="What is real and what is modelled in this exhibit">
@@ -1815,11 +1820,11 @@ runLoopAbortButton.addEventListener('click', () => {
         coefficients, so y has ${result.nonzeroY} non-zero coefficients and
         ${ML_DSA_44.n - result.nonzeroY} zeros. The device computed z = y + c·s₁ and released it with
         the challenge c (τ = ${ML_DSA_44.tau} coefficients of ±1).</p>
-      <p><strong>Would a correct signer have released it?</strong> ‖z‖∞ = ${result.zInfinityNorm.toLocaleString()}
+      <p><strong>Did this sample pass the modeled z bound?</strong> ‖z‖∞ = ${result.zInfinityNorm.toLocaleString()}
         against the FIPS 204 bound γ₁ − β = ${result.rejectionBound.toLocaleString()} —
         ${result.wouldReject
-          ? 'no, this one is rejected, so the attacker glitches again'
-          : 'yes, it passes the ‖z‖∞ check and goes out the door'}.
+          ? 'no, this sample fails the modeled bound'
+          : 'yes, this sample passes the ‖z‖∞ check'}.
         (Rejection sampling can waste a fault. The corrected ordinary ML-DSA-44 signing average is
         about 4.36 iterations; this is not an estimate of fault injections per usable signature.
         Fault success and acceptance under the attack require a separate analysis. This model checks
@@ -1829,7 +1834,7 @@ runLoopAbortButton.addEventListener('click', () => {
       loopAbortResults.innerHTML = `
         ${signerBlock}
         <p><strong>Recovery not executed:</strong> ${result.skippedReason}</p>
-        <p class="small-text">Everything above is real computation; only the lattice step was skipped.</p>`;
+        <p class="small-text">The displayed norm check still applies. There is no recovery verdict for this run.</p>`;
       return;
     }
 
@@ -1842,8 +1847,7 @@ runLoopAbortButton.addEventListener('click', () => {
         <p class="algebra-title">What the attacker did with it — real numbers from this run</p>
         <ol class="algebra-steps">
           <li>Inverted the challenge in the ring: c is invertible mod q?
-            <strong>${result.challengeInvertible ? 'yes' : 'no'}</strong>
-            (probability ≈ (1 − 1/q)²⁵⁶, so essentially always).</li>
+            <strong>${result.challengeInvertible ? 'yes' : 'no'}</strong>. This is the result for this sample.</li>
           <li>Formed <code>v = c⁻¹z</code>, which satisfies
             <code>v − s₁ ≡ Σ<sub>i&lt;${result.abortAfter}</sub> y<sub>i</sub>·(c⁻¹xⁱ)</code> — a lattice
             spanned by only ${result.abortAfter} vectors instead of 256.</li>
