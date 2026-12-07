@@ -17,6 +17,8 @@ This browser demo explains implementation attacks against ML-KEM and ML-DSA, the
 
 In the demo, you can generate simulated power traces, run the CPA exhibit, compare normal and faulted signing behavior, and drag the loop-abort point to watch the nonce collapse and the required lattice dimension fall with it. Controls include the secret key coefficient, ciphertext coefficient, noise level, number of traces, the ExpandMask abort point, and action buttons for each exhibit.
 
+The fixed rejection batch evaluates 300 toy signing attempts. The log counts accepted and discarded candidates by the single modeled z bound. FIPS 204 Algorithm 7 retries in a complete signing procedure until all its conditions are met.
+
 ## What Can Go Wrong
 
 - **Single-trace power analysis on the NTT** can recover secrets from masked lattice encryption when the implementation is not hardened (Exhibit 1).

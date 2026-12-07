@@ -128,3 +128,30 @@ test('loop-abort scope separates one norm check and the sampled challenge from b
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the rejection batch counts attempts and reports discarded candidates', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('./');
+  await page.locator('#reveal-2 > summary').click();
+  const button = page.locator('#normal-sign-btn');
+  await button.click();
+  const log = page.locator('#normal-log');
+  await expect(log).toContainText('of 300 attempts accepted');
+  await expect(button).toHaveAccessibleName('Run 300 modeled signing attempts');
+  const counts = /^(\d+) of 300 attempts accepted by the toy z check\. (\d+) discarded\./.exec(await log.innerText());
+  expect(counts).not.toBeNull();
+  expect(Number(counts![1]) + Number(counts![2])).toBe(300);
+
+  const displayed = await log.locator('li').allTextContents();
+  expect(displayed).toHaveLength(8);
+  for (const item of displayed) {
+    const maximum = /z_max = (\d+)/.exec(item);
+    expect(maximum).not.toBeNull();
+    expect(item.endsWith('Accept')).toBe(Number(maximum![1]) < 2 ** 17 - 78);
+  }
+  const chart = page.getByRole('img', { name: 'Modeled z coefficient distributions for checked and bypassed attempts' });
+  await expect(chart).toBeVisible();
+  const scan = await new AxeBuilder({ page }).include('#attack-2')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

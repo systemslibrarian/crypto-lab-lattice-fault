@@ -316,8 +316,8 @@ app.innerHTML = `
       <div class="grid-2">
         <div class="panel inset-panel">
           <h3>Normal signing</h3>
-          <p class="small-text">All accepted outputs remain below the bound γ₁ − β.</p>
-          <button id="normal-sign-btn">Sign 300 messages (rejection sampling)</button>
+          <p class="small-text">This fixed batch tests 300 candidates. A rejected candidate uses one attempt. This series plots the candidates that pass the toy <code>z</code> bound.</p>
+          <button id="normal-sign-btn">Run 300 modeled signing attempts</button>
           <div id="normal-log" class="log-panel" aria-live="polite"></div>
         </div>
 
@@ -329,10 +329,10 @@ app.innerHTML = `
         </div>
       </div>
 
-      <canvas id="rejection-canvas" width="600" height="220" role="img" aria-label="Distribution comparison of normal and faulted ML-DSA signature coefficients"></canvas>
+      <canvas id="rejection-canvas" width="600" height="220" role="img" aria-label="Modeled z coefficient distributions for checked and bypassed attempts"></canvas>
       <figcaption class="chart-legend">
-        <span class="axes">X: signature coefficient value &nbsp;·&nbsp; Y: count</span>
-        <span class="swatch" style="--c:#00d4ff">accepted (normal signing)</span>
+        <span class="axes">X: modeled z coefficient value &nbsp;·&nbsp; Y: count</span>
+        <span class="swatch" style="--c:#00d4ff">passed the toy z check</span>
         <span class="swatch" style="--c:#ff3366">faulted (rejection skipped)</span>
         <span class="swatch swatch-dash" style="--c:#ffd166">±(γ₁−β) bound</span>
       </figcaption>
@@ -1341,11 +1341,11 @@ function flattenCoefficients(entries: RejectionEntry[], limit = 4000): number[] 
 
 function renderRejectionLogs(): void {
   if (normalEntries.length === 0) {
-    normalLog.innerHTML = 'No normal signatures collected yet.';
+    normalLog.innerHTML = 'No modeled signing attempts run yet.';
   } else {
     const accepted = normalEntries.filter((entry) => entry.status === 'accepted').length;
     normalLog.innerHTML = `
-      <p class="small-text">${accepted} of ${normalEntries.length} attempts accepted; the rest were resampled. Every accepted z stays within the γ₁−β bound.</p>
+      <p class="small-text">${accepted} of ${normalEntries.length} attempts accepted by the toy z check. ${normalEntries.length - accepted} discarded. Each accepted z has a maximum absolute coefficient below γ₁−β.</p>
       <ul>${normalEntries.slice(0, 8).map((entry, index) => `<li>Attempt ${index + 1}: z_max = ${entry.maxCoeff} ${entry.status === 'accepted' ? '✓ Accept' : '✗ Reject'}</li>`).join('')}</ul>`;
   }
 
