@@ -300,10 +300,14 @@ describe('standards and citation accuracy', () => {
     // degree-one residues. FIPS 204 §2.5: NTT(w) = (w(ζ₀), …, w(ζ₂₅₅)) — 256 points.
     expect(text).toContain('128 degree-two factors');
     expect(text).toContain('128 degree-one residues');
-    expect(text).toContain('no 512th root of unity');
+    expect(text).toContain('no primitive 512th root of unity');
     expect(text).toContain('256 points');
     // The old copy claimed 256 evaluation points for ML-KEM as well.
     expect(text).not.toMatch(/ML-KEM and ML-DSA[\s\S]{0,400}?evaluates each polynomial at 256/);
+    const diagram = document.querySelector('#lattice-primer svg');
+    expect(diagram?.textContent).toContain('NTT: 128 coefficient pairs');
+    expect(diagram?.getAttribute('aria-label')).toContain('128 pairs of coefficients');
+    expect(diagram?.textContent).not.toContain('256 points');
   });
 
   it('cites a rejection-skip fault attack as Attack 2’s real-world basis', () => {

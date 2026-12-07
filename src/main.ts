@@ -84,51 +84,50 @@ app.innerHTML = `
           <p>
             A <strong>lattice</strong> is a grid of points you get by adding up a fixed set of vectors
             with whole-number multiples — like every corner you can reach on graph paper using a couple
-            of "step" arrows. Lattice cryptography hides the secret key as a <em>tiny error</em> added to a
-            point on such a grid. Recovering it means finding the nearest grid point to a slightly-off
-            location, which is believed hard even for a quantum computer. That is the <strong>math</strong>
-            promise, and it is <em>not</em> what these four exhibits break.
+            of "step" arrows. ML-KEM combines short secret polynomials with a public matrix and adds
+            small error polynomials. Its security relies on the hardness of the resulting Module-LWE
+            problem. These exhibits describe how an implementation can expose information about
+            the secret through its physical behavior.
           </p>
           <p>
             In practice ML-KEM and ML-DSA don't store the key as raw grid vectors — they store
             <strong>polynomials</strong> (256 coefficients modulo a prime q — q = 3329 for ML-KEM,
             q = 8&nbsp;380&nbsp;417 for ML-DSA). Multiplying two polynomials the
             slow way is 256×256 work. The <strong>NTT</strong> (Number-Theoretic Transform) is the trick that
-            avoids it. For ML-DSA the split goes all the way down: q has a 512th root of unity, so the
+            avoids it. For ML-DSA the split goes all the way down: q has a primitive 512th root of unity, so the
             polynomial is evaluated at <strong>256 points</strong> and a product really is
             <strong>point-by-point multiplication</strong> — 256 cheap multiplies instead of 65 536.
-            ML-KEM's q has no 512th root of unity, so its transform stops one layer earlier, at
+            ML-KEM's q has no primitive 512th root of unity, so its transform stops one layer earlier, at
             <strong>128 degree-two factors</strong>: NTT form is 128 degree-one residues, and each
             "pointwise" step multiplies two linear polynomials modulo a quadratic.
-            The secret key flows through those multiplies, one coefficient at a time — and <em>that</em> is
-            the arithmetic Attack 1 watches leak through the chip's power draw.
+            An implementation performs these operations on secret-dependent values. The power exhibit
+            below illustrates that risk using simulated arithmetic and synthetic traces.
           </p>
           <p class="lp-take">
-            <strong>Hold onto this:</strong> the secret lives in a polynomial coefficient, the NTT touches it
-            with a hardware multiply, and a multiply moves bits — which a probe can see. The math stays
-            safe; the <em>chip doing the math</em> is what leaks.
+            <strong>Hold onto this:</strong> a chip's power draw can depend on the values its multipliers
+            process. Regular arithmetic can still require side-channel protection.
           </p>
         </div>
         <figure class="lp-figure">
-          <svg viewBox="0 0 300 210" role="img" aria-label="Diagram: multiplying two polynomials becomes point-by-point multiplication once both are in NTT form; the secret coefficient s-hat-0 times c-hat-0 is one such multiply.">
+          <svg viewBox="0 0 300 210" role="img" aria-label="ML-KEM NTT multiplication. Each polynomial becomes 128 pairs of coefficients. For one pair, the product of 1 plus 2 X and 3 plus 4 X reduces to 139 plus 10 X using X squared equals 17 and coefficients modulo 3329.">
             <defs>
               <marker id="lp-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
                 <path d="M0,0 L6,3 L0,6 Z" fill="currentColor"/>
               </marker>
             </defs>
-            <text x="8" y="20" class="lp-svg-h">coefficients (mod q=3329)</text>
-            <text x="8" y="42" class="lp-svg-t">s = [ s₀ s₁ s₂ … s₂₅₅ ]</text>
-            <text x="8" y="60" class="lp-svg-t">c = [ c₀ c₁ c₂ … c₂₅₅ ]</text>
+            <text x="8" y="20" class="lp-svg-h">ML-KEM · coefficients modulo 3329</text>
+            <text x="8" y="42" class="lp-svg-t">f = [ f₀ f₁ f₂ … f₂₅₅ ]</text>
+            <text x="8" y="60" class="lp-svg-t">g = [ g₀ g₁ g₂ … g₂₅₅ ]</text>
             <line x1="150" y1="70" x2="150" y2="92" stroke="currentColor" stroke-width="1.5" marker-end="url(#lp-arrow)"/>
-            <text x="160" y="86" class="lp-svg-s">NTT: evaluate at 256 points</text>
-            <text x="8" y="112" class="lp-svg-h">NTT form (ŝ, ĉ)</text>
-            <text x="8" y="134" class="lp-svg-t">ŝ = [ ŝ₀ ŝ₁ ŝ₂ … ]</text>
-            <text x="8" y="152" class="lp-svg-t">ĉ = [ ĉ₀ ĉ₁ ĉ₂ … ]</text>
+            <text x="160" y="86" class="lp-svg-s">NTT: 128 coefficient pairs</text>
+            <text x="8" y="112" class="lp-svg-h">One pair from each NTT output</text>
+            <text x="8" y="134" class="lp-svg-t">f̂: (1, 2) represents 1 + 2X</text>
+            <text x="8" y="152" class="lp-svg-t">ĝ: (3, 4) represents 3 + 4X</text>
             <rect x="6" y="164" width="288" height="40" rx="8" class="lp-svg-box"/>
-            <text x="150" y="181" class="lp-svg-p" text-anchor="middle">product = point-by-point:</text>
-            <text x="150" y="197" class="lp-svg-hot" text-anchor="middle">ŝ₀·ĉ₀ , ŝ₁·ĉ₁ , … , ŝ₂₅₅·ĉ₂₅₅</text>
+            <text x="150" y="181" class="lp-svg-p" text-anchor="middle">product modulo X² − 17</text>
+            <text x="150" y="197" class="lp-svg-hot" text-anchor="middle">(1 + 2X)(3 + 4X) → 139 + 10X</text>
           </svg>
-          <figcaption>The secret coefficient <code>ŝ₀</code> meets the ciphertext at one multiply <code>ŝ₀·ĉ₀</code>. Attack 1 recovers that <code>ŝ₀</code> from the power the multiply draws.</figcaption>
+          <figcaption>In the first quadratic, <code>X² = 17</code>. The raw product <code>3 + 10X + 8X²</code> reduces to <code>139 + 10X</code>. <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=36">FIPS 203 §4.3.1, Algorithms 11–12</a> repeats this kind of multiplication for all 128 pairs.</figcaption>
         </figure>
       </div>
     </details>
@@ -146,8 +145,8 @@ app.innerHTML = `
         Nobody read the secret — yet a <strong>stopwatch</strong> does: a guess wrong at digit 0 returns
         faster than one wrong at digit 3. The output ("WRONG") is identical; the <em>time</em> is not. That
         gap between "what the algorithm returns" and "what the hardware reveals" is the entire subject of
-        this lab. The four attacks below are just richer versions of this — power instead of time, a glitch
-        instead of a stopwatch — against real ML-KEM / ML-DSA code.
+        this lab. The classroom models below illustrate how timing, power and faults can affect
+        implementations of ML-KEM and ML-DSA.
       </p>
     </section>
 
@@ -156,7 +155,7 @@ app.innerHTML = `
         <div>
           <p class="kicker">SIMULATED • physical access required</p>
           <h2>ATTACK 1: NTT POWER ANALYSIS</h2>
-          <p>Regular, branch-free NTT arithmetic still leaks through Hamming-weight power variations.</p>
+          <p>Regular, branch-free NTT arithmetic can still leak through power variations.</p>
         </div>
       </div>
       <p class="sim-warning" role="note">Related but different: <a href="https://eprint.iacr.org/2026/2137" target="_blank" rel="noopener">Jahandideh, ePrint 2026/2137 (September 22, 2026)</a> reports a single power trace during optimized ML-KEM <em>key generation</em> on ARM Cortex-M4, combining CBD and NTT leakage with estimated lattice-attack costs. This exhibit simulates <em>decapsulation</em> leakage; it does not replay that trace or its estimates.</p>
@@ -179,9 +178,9 @@ app.innerHTML = `
         <h3>New to this? Four terms first</h3>
         <dl class="primer-terms">
           <dt>NTT</dt>
-          <dd>The <em>Number-Theoretic Transform</em> — the fast multiply step inside lattice crypto. ML-KEM multiplies polynomials by turning them into NTT form, multiplying point-by-point, then transforming back. The secret key flows through it.</dd>
+          <dd>The <em>Number-Theoretic Transform</em> changes how the coefficients are represented. ML-KEM multiplies the 128 pairs in NTT form modulo their respective quadratics. The inverse transform returns the result to the original coefficient representation.</dd>
           <dt>Butterfly</dt>
-          <dd>One arithmetic step of the NTT: given two numbers <code>a</code> and <code>b</code> and a twiddle <code>w</code>, compute <code>a + w·b</code> and <code>a − w·b</code>. The transform is just thousands of butterflies.</dd>
+          <dd>One arithmetic step of the NTT: given two numbers <code>a</code> and <code>b</code> and a twiddle <code>w</code>, compute <code>a + w·b</code> and <code>a − w·b</code>. ML-KEM's forward transform uses seven stages of 128 butterflies.</dd>
           <dt>Hamming weight</dt>
           <dd>The number of 1-bits in a value. This page counts the bits in the unsigned magnitude of each toy intermediate. That is a synthetic Hamming-weight model, not measured register or bus leakage; Hamming distance would instead count bit transitions.</dd>
           <dt>Side-channel</dt>

@@ -128,4 +128,6 @@ Attack 2 glitches away the rejection check, but its real-world basis cited [ePri
 
 The shared lattice explainer also described the NTT as 256 evaluation points for ML-KEM as well as ML-DSA. Only ML-DSA splits that far: FIPS 204 §2.5 defines `NTT(w) = (w(ζ₀), …, w(ζ₂₅₅))`, since ζ = 1753 is a 512th root of unity modulo q = 8 380 417. ML-KEM has no primitive 512th root of unity modulo q = 3329, so per FIPS 203 §4.3 "the polynomial X^256 + 1 factors into 128 polynomials of degree 2 modulo q", R_q is isomorphic to a direct sum of 128 quadratic extensions, and NTT form is a vector of 128 degree-one residues whose pointwise product multiplies two linear polynomials modulo a quadratic. The paragraph now says both.
 
-`tests/ui.test.ts` gates both corrections against the mounted DOM.
+The diagram works a public example of [FIPS 203 §4.3.1, Algorithms 11–12](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=36). The first factor is `X² − 17`, so `(1 + 2X)(3 + 4X)` reduces to `139 + 10X` modulo that factor and 3329. The same multiplication rule applies independently to each of the 128 pairs, using its own factor.
+
+`tests/ui.test.ts` gates the prose and diagram against the mounted DOM.
