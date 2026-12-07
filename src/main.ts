@@ -541,7 +541,7 @@ app.innerHTML = `
         <span class="swatch" style="--c:#ff3366">abort point m</span>
       </figcaption>
 
-      <canvas id="dimension-canvas" width="600" height="200" role="img" aria-label="Lattice dimension required for key recovery as a function of the abort point, with the LLL and BKZ feasibility bands from the paper"></canvas>
+      <canvas id="dimension-canvas" width="600" height="200" role="img" aria-label="Estimated embedding dimension for the loop-abort model, with reference bands for LLL and BKZ"></canvas>
       <figcaption class="chart-legend">
         <span class="axes">X: abort point m (surviving nonce coefficients) &nbsp;·&nbsp; Y: embedding dimension ℓ+1 needed, from eq. (2) of the paper</span>
         <span class="swatch" style="--c:#35d6bb">required dimension (curve)</span>
@@ -551,11 +551,9 @@ app.innerHTML = `
       </figcaption>
 
       <div class="context-bar">
-        <strong>Why the dimension is the whole story:</strong> an unfaulted signature has all 256
-        coefficients of <code>y</code> alive, and eq. (2) then asks for a projection <em>larger than the
-        ring itself</em> — there is no subset for this low-dimensional loop-abort relation. That narrow fact
-        is not a claim that normal ML-DSA signatures leak nothing through every possible channel. Every
-        coefficient the fault steals moves this relation down into range.
+        <strong>What the dimension estimates:</strong> at the unfaulted endpoint, all 256 positions
+        of <code>y</code> have been sampled and the model has no zero tail from an abort. Equation (2)
+        asks for a dimension larger than the ring. Other leakage channels require their own evidence.
       </div>
 
       <p class="context-bar" id="loop-abort-verdict-scope">This model checks the <code>z</code> norm.
@@ -1767,8 +1765,8 @@ function renderAbortReadout(abortAfter: number): void {
   const dimension = requiredEmbeddingDimension(abortAfter);
   const rounded = Math.ceil(dimension);
   const reach =
-    rounded > ML_DSA_44.n
-      ? 'no projection is smaller than the ring — the signature leaks nothing'
+    rounded >= ML_DSA_44.n
+      ? 'this model gives no smaller projection than the full ring'
       : rounded <= 70
         ? 'inside LLL reach'
         : rounded <= 115
@@ -1780,9 +1778,9 @@ function renderAbortReadout(abortAfter: number): void {
       (${ML_DSA_44.n - abortAfter} left at zero).</p>
     <p><strong>Embedding dimension required:</strong> ℓ+1 ≈ ${rounded}
       &mdash; ${reach}.</p>
-    <p class="small-text">From eq. (2) of Espitau et al., instantiated with ML-DSA-44's
-      q = ${ML_DSA_44.q.toLocaleString()} and η = ${ML_DSA_44.eta}. The whole attack is this number:
-      256 coefficients of secret, pinned down by a lattice of dimension ≈ m.</p>
+    <p class="small-text">This model estimate uses eq. (2) of Espitau et al. with ML-DSA-44's
+      q = ${ML_DSA_44.q.toLocaleString()} and η = ${ML_DSA_44.eta}. It addresses only the
+      loop-abort relation shown here. Other leakage channels require their own evidence.</p>
     ${
       abortAfter > EXECUTABLE_ABORT_LIMIT
         ? `<p class="small-text"><strong>Note:</strong> past m = ${EXECUTABLE_ABORT_LIMIT} this page

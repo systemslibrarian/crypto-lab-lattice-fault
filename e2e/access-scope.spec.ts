@@ -123,8 +123,12 @@ test('loop-abort scope separates one norm check and the sampled challenge from b
   await slider.focus();
   await slider.press('End');
   await expect(page.locator('#abort-value')).toHaveText('256');
+  const estimate = page.locator('#abort-readout');
+  await expect(estimate).toContainText('ℓ+1 ≈ 291');
+  await expect(estimate).toContainText('this model gives no smaller projection than the full ring');
+  await expect(estimate).toContainText('Other leakage channels require their own evidence.');
   await expect(page.locator('#loopabort-results')).toHaveText('No faulty signature collected yet.');
-  const scan = await new AxeBuilder({ page }).include('#loop-abort-verdict-scope')
+  const scan = await new AxeBuilder({ page }).include('#loop-abort-verdict-scope').include('#abort-readout')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
