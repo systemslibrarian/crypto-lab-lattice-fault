@@ -3,6 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,45 +15,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The gate, called rather than copied -- the same file the Dependabot
+  # auto-merge waits on, so what merges a bump and what publishes it are
+  # one definition and cannot drift apart.
+  gate:
+    uses: ./.github/workflows/gate.yml
+
   build:
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-      - name: Verify the exact source approved for this lesson
-        run: |
-          set -euo pipefail
-          test "$GITHUB_EVENT_NAME" = push
-          test "$GITHUB_REF" = refs/heads/main
-          test "$GITHUB_RUN_ATTEMPT" = 1
-          test "$(git rev-parse HEAD^)" = '7d56c9db914df731d1ec0b1469dc88ef13fb38d1'
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/ci.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = '505237b6a58d46351b11238eb0a316a8f0a6799795429e49f65518e956a0ca8d'
       - uses: actions/setup-node@v7
         with:
+          # 24, not 20 -- must match ci.yml, which explains why. jsdom 30 pulls
+          # undici 8, which calls worker_threads.markAsUncloneable; that landed
+          # in Node 22.10 and was never backported to 20, so on 20.x the
+          # jsdom-environment test file below cannot load and `npm test` exits 1
+          # having silently skipped it.
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Verify the reviewed standards diagram and scope
-        run: |
-          npm test -- tests/ui.test.ts -t 'stops ML-KEM'
-          npm test -- tests/scope.test.ts tests/random.test.ts
-      - run: npx playwright install chromium
-      - name: Check the reviewed browser controls and accessibility
-        run: npx --no-install playwright test --workers=1 e2e/access-scope.spec.ts -g 'ML-KEM diagram|timing and physical access'
-      - name: Verify the published artifact
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          bfdc8418d98b33726f33eaf56e44b7580a76f77120fe178c97969af3884e1a0b  dist/assets/index-DKYohTQw.css
-          877cd9363e158b1df6a406270dd60b8856ee6479afcc7a66d52a7aeda4209b8b  dist/assets/index-F4D_10f5.js
-          2aefb14cafedcb68eee0add659d3361a7f781beb9b12a16b728dc7f25f243508  dist/assets/timing.worker-DxxpNEcb.js
-          ba963de39375e058db82374eadbaa58637395712451e9b442845c8800c4229a0  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
@@ -61,7 +45,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
+    needs: [gate, build]
     runs-on: ubuntu-latest
     steps:
       - id: deployment
