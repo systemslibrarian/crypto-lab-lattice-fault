@@ -225,7 +225,7 @@ app.innerHTML = `
 
       <canvas id="trace-canvas" width="600" height="220" tabindex="0" role="img" aria-label="Synthetic power traces for a pedagogical NTT leakage model. Focus and use the arrow keys to read each sample."></canvas>
       <figcaption class="chart-legend">
-        <span class="axes">X: NTT sample index &nbsp;·&nbsp; Y: simulated power (Hamming weight + noise)</span>
+        <span class="axes">X: NTT sample index &nbsp;·&nbsp; Y: simulated power (0.1 × Hamming weight + noise)</span>
         <span class="swatch" style="--c:#00ff66">first 5 power traces — one per ciphertext</span>
         <span class="swatch swatch-dash" style="--c:#ffaa00">noise-free Hamming-weight signal (power = this + noise)</span>
         <span class="swatch" style="--c:#ff3366">hovered sample &rarr; its butterfly card</span>
@@ -240,17 +240,18 @@ app.innerHTML = `
       </figcaption>
 
       <div class="why-strip">
-        <h3>Why does this work? Watch the signal separate from the noise</h3>
+        <h3>Compare the correlations as the sample grows</h3>
         <p class="small-text">
-          As traces accumulate, the correlation for the <em>true</em> key climbs above the scatter of
-          every wrong guess. One trace is nearly all noise; many traces average the noise down until
-          the correct hypothesis stands alone.
+          At each trace count, compare the planted candidate’s absolute sample correlation with the
+          highest value among the competing candidates. Either curve can rise or fall. More traces
+          can reduce sampling fluctuations, but competing candidates can also have genuine correlation.
+          A larger sample does not guarantee that the planted candidate ranks first.
         </p>
-        <canvas id="cpa-growth-canvas" width="600" height="150" role="img" aria-label="Correlation of the true key hypothesis rising above the wrong-guess noise floor as traces accumulate"></canvas>
+        <canvas id="cpa-growth-canvas" width="600" height="150" role="img" aria-label="Absolute sample correlations for the planted candidate and best competing candidate at each trace count"></canvas>
         <figcaption class="chart-legend">
           <span class="axes">X: number of traces used &nbsp;·&nbsp; Y: |correlation|</span>
-          <span class="swatch" style="--c:#ff3366">true key</span>
-          <span class="swatch swatch-dash" style="--c:#7fd0ff">noise floor (best wrong guess)</span>
+          <span class="swatch" style="--c:#ff3366">planted candidate</span>
+          <span class="swatch swatch-dash" style="--c:#7fd0ff">best competing candidate</span>
         </figcaption>
         <p class="small-text honesty-note">
           <strong>Honest caveat:</strong> this is <strong>multi-trace CPA intuition</strong>: it averages

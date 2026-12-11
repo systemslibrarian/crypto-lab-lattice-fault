@@ -261,7 +261,7 @@ function leakageSequence(secretCoeff: number, cipherCoeff: number): number[] {
  * exactly hammingWeight(intermediate)·0.1 at every sample, with no Gaussian
  * noise added. This is the "true" signal the power trace wiggles around — the
  * quantity a CPA attack is trying to correlate against. The UI overlays this
- * curve under the noisy trace so "power = Hamming weight + noise" is *seen*.
+ * curve under the noisy trace so "power = 0.1 × Hamming weight + noise" is *seen*.
  *
  * Same leakage model and scaling as simulatePowerTrace, minus randomNormal.
  */
@@ -276,7 +276,7 @@ export function hammingWeightCurve(secretCoeff: number, cipherCoeff: number): Fl
 
 /**
  * Generate simulated power trace for NTT computation.
- * trace[i] = hammingWeight(intermediate_value[i]) + Gaussian_noise(σ)
+ * trace[i] = 0.1 * hammingWeight(intermediate_value[i]) + Gaussian_noise(σ)
  * Uses crypto.getRandomValues for noise generation.
  *
  * secretCoeff: one coefficient of the secret key polynomial

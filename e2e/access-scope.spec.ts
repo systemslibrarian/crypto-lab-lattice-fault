@@ -159,3 +159,17 @@ test('the rejection batch counts attempts and reports discarded candidates', asy
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the synthetic charts identify the scaled signal and scope competing correlations', async ({ page }) => {
+  await page.goto('./');
+  const growth = page.getByRole('img', { name: /absolute sample correlations.*best competing candidate/i });
+  await expect(growth).toBeVisible();
+  const plot = page.locator('#cpa-growth-canvas + figcaption');
+  await expect(plot).toContainText('best competing candidate');
+  await expect(page.locator('.why-strip').filter({ has: growth })).toContainText('can rise or fall');
+  await expect(page.locator('.why-strip').filter({ has: growth })).toContainText('does not guarantee');
+  await expect(page.locator('#trace-canvas + figcaption')).toContainText('0.1 × Hamming weight + noise');
+  const { violations } = await new AxeBuilder({ page }).include('.why-strip:has(#cpa-growth-canvas)')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
