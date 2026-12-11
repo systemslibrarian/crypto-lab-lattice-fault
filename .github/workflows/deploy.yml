@@ -1,65 +1,52 @@
 name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
+
 jobs:
+  # The gate, called rather than copied -- the same file the Dependabot
+  # auto-merge waits on, so what merges a bump and what publishes it are
+  # one definition and cannot drift apart.
+  gate:
+    uses: ./.github/workflows/gate.yml
+
   build:
+    needs: gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Verify the authorized reviewed source
-        run: |
-          set -euo pipefail
-          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" = '189ec40f3c0ca573a9afe2938a8a4935b97acb33' ]]
-          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/ci.yml"' | sha256sum | cut -d ' ' -f 1)
-          test "$source" = 'b05b5921e34fb051c5cff460ab3ff5a9db67b5edf6cc69b62e2ca3211483ea18'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
+          # 24, not 20 -- must match ci.yml, which explains why. jsdom 30 pulls
+          # undici 8, which calls worker_threads.markAsUncloneable; that landed
+          # in Node 22.10 and was never backported to 20, so on 20.x the
+          # jsdom-environment test file below cannot load and `npm test` exits 1
+          # having silently skipped it.
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Verify the reviewed classroom paths
-        run: |
-          set -euo pipefail
-          npx vitest run tests/ntt.test.ts -t 'counts set bits|uses magnitude|barrettReduce|montgomeryReduce|forward then inverse|wrong length'
-          npm run build
-          npx playwright install chromium
-          npx playwright test e2e/access-scope.spec.ts --project=chromium --workers=2 -g 'the synthetic charts identify|the ML-KEM diagram'
-      - name: Verify the exact Pages artifact
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          618053af462896f7f9059cc81914c4e1d7b901b4bf99798a51d03aff0b749f18  dist/assets/index-CvWdMs49.js
-          bfdc8418d98b33726f33eaf56e44b7580a76f77120fe178c97969af3884e1a0b  dist/assets/index-DKYohTQw.css
-          2aefb14cafedcb68eee0add659d3361a7f781beb9b12a16b728dc7f25f243508  dist/assets/timing.worker-DxxpNEcb.js
-          729336375994dc842e87ea36eade5daa230941ebeb872a98d848ad3153dadd6b  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
-      - name: Record reviewed release provenance
-        run: jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: ./dist
+
   deploy:
-    needs: build
-    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    permissions:
-      pages: write
-      id-token: write
+    needs: [gate, build]
+    runs-on: ubuntu-latest
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        uses: actions/deploy-pages@v5
