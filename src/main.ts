@@ -37,8 +37,8 @@ app.innerHTML = `
         <h1 class="cl-hero-title">Lattice Fault Lab</h1>
         <p class="cl-hero-sub">Implementation attacks · ML-KEM · ML-DSA</p>
         <p class="cl-hero-desc">
-          Simulates power (CPA) analysis, fault injection, and timing leaks against ML-KEM and ML-DSA so
-          you can watch a scheme believed secure on paper give up its secret key through the hardware running it.
+          Uses classroom models of power leakage, timing and faults to explain implementation risks for
+          ML-KEM and ML-DSA.
         </p>
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
@@ -184,24 +184,24 @@ app.innerHTML = `
           <dt>Hamming weight</dt>
           <dd>The number of 1-bits in a value. This page counts the bits in the unsigned magnitude of each toy intermediate. That is a synthetic Hamming-weight model, not measured register or bus leakage; Hamming distance would instead count bit transitions.</dd>
           <dt>Side-channel</dt>
-          <dd>Information that leaks through a physical channel (power, time, EM) rather than the algorithm's output. Here we <em>read the power draw</em> to guess the secret coefficient that shaped it.</dd>
+          <dd>Information that leaks through a physical channel (power, time, EM) rather than the algorithm's output. Here a synthetic signal depends on one planted coefficient.</dd>
         </dl>
         <p class="primer-thesis">The math is fine. The chip leaks. Those are two separate promises, and this exhibit breaks only the second.</p>
       </div>
 
       <p class="attacker-story">
-        <strong>You are the attacker:</strong> you have a decapsulation device (a smartcard) doing ML-KEM
-        on your bench, a power probe across its supply pin, and an oscilloscope. Each decryption runs the
-        same NTT over your chosen ciphertext. You want the one secret coefficient <code>sk[0]</code> it keeps hidden.
+        <strong>Classroom model:</strong> each synthetic trace comes from an eight-value toy butterfly
+        calculation using one planted coefficient and one varying input. The browser does not run ML-KEM
+        decapsulation or collect hardware measurements.
       </p>
 
       <div class="grid-2">
         <div class="panel inset-panel">
           <h3>Setup</h3>
-          <label>Secret key coefficient: <span id="sk-value">1234</span>
+          <label>Planted coefficient: <span id="sk-value">1234</span>
             <input id="sk-slider" type="range" min="0" max="3328" value="1234" />
           </label>
-          <label>Ciphertext base coefficient: <span id="ct-value">567</span>
+          <label>Starting input coefficient: <span id="ct-value">567</span>
             <input id="ct-slider" type="range" min="0" max="3328" value="567" />
           </label>
           <label>Noise level σ: <span id="noise-value">0.5</span>
@@ -210,7 +210,7 @@ app.innerHTML = `
           <label>Number of traces: <span id="trace-count-value">100</span>
             <input id="trace-count-slider" type="range" min="10" max="500" step="10" value="100" />
           </label>
-          <p class="small-text">Drag <strong>noise σ</strong> and let go: the traces redraw live so you watch the amber Hamming-weight signal drown as σ rises — then re-run CPA to see the true-key spike sink toward the floor.</p>
+          <p class="small-text">Change <strong>noise σ</strong> to redraw the traces. Compare the noise with the amber Hamming-weight signal. The planted coefficient can rank differently from one sample to another.</p>
           <div class="button-row">
             <button id="generate-traces-btn">Generate Traces</button>
             <button id="run-cpa-btn">Run CPA Attack</button>
@@ -226,17 +226,17 @@ app.innerHTML = `
       <canvas id="trace-canvas" width="600" height="220" tabindex="0" role="img" aria-label="Synthetic power traces for a pedagogical NTT leakage model. Focus and use the arrow keys to read each sample."></canvas>
       <figcaption class="chart-legend">
         <span class="axes">X: NTT sample index &nbsp;·&nbsp; Y: simulated power (0.1 × Hamming weight + noise)</span>
-        <span class="swatch" style="--c:#00ff66">first 5 power traces — one per ciphertext</span>
+        <span class="swatch" style="--c:#00ff66">first 5 synthetic traces — one per input coefficient</span>
         <span class="swatch swatch-dash" style="--c:#ffaa00">noise-free Hamming-weight signal (power = this + noise)</span>
         <span class="swatch" style="--c:#ff3366">hovered sample &rarr; its butterfly card</span>
       </figcaption>
       <div id="trace-hover" class="hint-line">Hover, tap, or focus the trace and use &larr; &rarr; keys: each sample lights up the butterfly card whose Hamming weight produced it, and the amber dashed line is the noise-free signal the noisy traces wiggle around.</div>
       <div id="butterfly-grid" class="butterfly-grid"></div>
-      <canvas id="cpa-canvas" width="600" height="220" role="img" aria-label="CPA histogram for all ML-KEM key hypotheses"></canvas>
+      <canvas id="cpa-canvas" width="600" height="220" role="img" aria-label="Absolute sample correlations for toy coefficient candidates" aria-describedby="cpa-results"></canvas>
       <figcaption class="chart-legend">
-        <span class="axes">X: key hypothesis 0–3328 &nbsp;·&nbsp; Y: |correlation|</span>
-        <span class="swatch" style="--c:#ffaa00">correlation per key guess</span>
-        <span class="swatch" style="--c:#ff3366">true secret key</span>
+        <span class="axes">X: coefficient candidate 0–3328 &nbsp;·&nbsp; Y: |correlation|</span>
+        <span class="swatch" style="--c:#ffaa00">correlation per coefficient candidate</span>
+        <span class="swatch" style="--c:#ff3366">planted coefficient</span>
       </figcaption>
 
       <div class="why-strip">
@@ -247,7 +247,7 @@ app.innerHTML = `
           can reduce sampling fluctuations, but competing candidates can also have genuine correlation.
           A larger sample does not guarantee that the planted candidate ranks first.
         </p>
-        <canvas id="cpa-growth-canvas" width="600" height="150" role="img" aria-label="Absolute sample correlations for the planted candidate and best competing candidate at each trace count"></canvas>
+        <canvas id="cpa-growth-canvas" width="600" height="150" role="img" aria-label="Absolute sample correlations for the planted candidate and best competing candidate at each trace count" aria-describedby="cpa-results"></canvas>
         <figcaption class="chart-legend">
           <span class="axes">X: number of traces used &nbsp;·&nbsp; Y: |correlation|</span>
           <span class="swatch" style="--c:#ff3366">planted candidate</span>
@@ -1124,6 +1124,18 @@ const traceState = {
   // "power = HW + noise" claim is drawn, not just asserted.
   hwCurve: new Float64Array(0) as Float64Array,
 };
+let traceRevision = 0;
+
+function retireTraceEvidence(message: string): void {
+  traceRevision += 1;
+  traceState.traces = [];
+  clearPlot(traceCanvas);
+  clearPlot(cpaCanvas);
+  clearPlot(cpaGrowthCanvas);
+  butterflyGrid.replaceChildren();
+  traceHover.textContent = 'No current sample. Focus the redrawn trace and use the arrow keys to inspect it.';
+  cpaResults.textContent = message;
+}
 
 let rejectionSecret = new Int32Array(Array.from({ length: 256 }, () => randomIntInclusive(-ML_DSA_PARAMS.eta, ML_DSA_PARAMS.eta)));
 let rejectionChallenge = new Int32Array(Array.from({ length: 256 }, () => (randomIntInclusive(0, 1) === 0 ? -1 : 1)));
@@ -1139,7 +1151,10 @@ function renderSliderValues(): void {
 }
 
 [skSlider, ctSlider, noiseSlider, traceCountSlider].forEach((input) => {
-  input.addEventListener('input', renderSliderValues);
+  input.addEventListener('input', () => {
+    renderSliderValues();
+    retireTraceEvidence('Settings changed. No current correlation result.');
+  });
 });
 renderSliderValues();
 
@@ -1177,6 +1192,8 @@ function renderButterflies(secret: number, cipher: number): void {
 }
 
 async function generateTraces(): Promise<void> {
+  retireTraceEvidence('Generating synthetic traces. No current correlation result.');
+  const revision = traceRevision;
   traceState.secret = Number(skSlider.value);
   traceState.baseCipher = Number(ctSlider.value);
   traceState.noise = Number(noiseSlider.value);
@@ -1185,11 +1202,12 @@ async function generateTraces(): Promise<void> {
     { length: traceState.count },
     (_, index) => (traceState.baseCipher + index * 37) % Q,
   );
-  traceState.traces = [];
-
+  const traces: Float64Array[] = [];
   for (const ct of traceState.ciphertexts) {
-    traceState.traces.push(await simulatePowerTrace(traceState.secret, ct, traceState.noise));
+    traces.push(await simulatePowerTrace(traceState.secret, ct, traceState.noise));
   }
+  if (revision !== traceRevision) return;
+  traceState.traces = traces;
 
   // The butterfly cards and the noise-free curve must describe the SAME
   // (secret, cipher) pair the FIRST drawn trace uses, so the hover linkage lines
@@ -1199,7 +1217,8 @@ async function generateTraces(): Promise<void> {
 
   redrawTrace(null);
   renderButterflies(traceState.secret, firstCipher);
-  cpaResults.innerHTML = '<p>Traces generated. Ready to test all 3,329 hypotheses.</p>';
+  traceHover.textContent = 'Focus the trace and use the arrow keys to inspect a sample.';
+  cpaResults.textContent = 'Traces generated. No current correlation result.';
 }
 
 // Power-trace readout, reachable by mouse, touch, AND keyboard so the exhibit
@@ -1297,13 +1316,15 @@ must<HTMLButtonElement>('#generate-traces-btn').addEventListener('click', () => 
 
 const runCpaButton = must<HTMLButtonElement>('#run-cpa-btn');
 runCpaButton.addEventListener('click', () => {
+  if (traceState.traces.length === 0) return;
+  const revision = traceRevision;
   void withBusy(runCpaButton, 'Running CPA…', async () => {
-    if (traceState.traces.length === 0) {
-      await generateTraces();
-    }
-
-    cpaResults.innerHTML = `<p>Running CPA across ${Q.toLocaleString()} key guesses over ${traceState.traces.length} traces…</p>`;
+    if (revision !== traceRevision) return;
+    clearPlot(cpaCanvas);
+    clearPlot(cpaGrowthCanvas);
+    cpaResults.textContent = 'Calculating sample correlations. No current correlation result.';
     await nextFrame();
+    if (revision !== traceRevision) return;
 
     const scores = correlationPowerAnalysis(traceState.traces, traceState.ciphertexts, 1);
     const ranked = Array.from(scores, (score, key) => ({ key, score: Math.abs(score) }))
@@ -1325,7 +1346,7 @@ runCpaButton.addEventListener('click', () => {
 
     cpaResults.innerHTML = `
       <p><strong>Best correlation:</strong> k = ${ranked[0]?.key} (${formatNumber(ranked[0]?.score ?? 0, 3)})</p>
-      <p><strong>Correct key:</strong> sk[0] = ${traceState.secret} ${recovered ? '✓ RECOVERED' : '• top guess is off — add traces or lower noise'}</p>
+      <p><strong>Planted coefficient:</strong> ${traceState.secret} ${recovered ? '✓ ranked first in this sample' : '• did not rank first in this sample'}</p>
       <p class="small-text">Lead over 2nd-best hypothesis: ${formatNumber(margin, 3)}</p>
       <ul>
         ${ranked.map((entry) => `<li>k = ${entry.key} → ${formatNumber(entry.score, 3)}</li>`).join('')}

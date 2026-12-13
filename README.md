@@ -15,13 +15,13 @@ This browser demo explains implementation attacks against ML-KEM and ML-DSA, the
 
 **[systemslibrarian.github.io/crypto-lab-lattice-fault](https://systemslibrarian.github.io/crypto-lab-lattice-fault/)**
 
-In the demo, you can generate simulated power traces, run the CPA exhibit, compare normal and faulted signing behavior, and drag the loop-abort point to watch the nonce collapse and the required lattice dimension fall with it. Controls include the secret key coefficient, ciphertext coefficient, noise level, number of traces, the ExpandMask abort point, and action buttons for each exhibit.
+In the demo, you can generate simulated power traces, explore the toy coefficient-correlation exhibit, compare normal and faulted signing behavior, and change the modeled ExpandMask abort point. In Exhibit 1, the starting input and planted coefficient feed an eight-value classroom calculation. The charts report sample correlations for one coefficient rather than a complete key. Changing the setup clears earlier trace and correlation evidence.
 
 The fixed rejection batch evaluates 300 toy signing attempts. The log counts accepted and discarded candidates by the single modeled z bound. FIPS 204 Algorithm 7 retries in a complete signing procedure until all its conditions are met.
 
 ## What Can Go Wrong
 
-- **Single-trace power analysis on the NTT** can recover secrets from masked lattice encryption when the implementation is not hardened (Exhibit 1).
+- **NTT arithmetic can leak through power.** Primas, Pessl and Mangard report a single-trace result against their evaluated masked lattice-encryption implementation. Exhibit 1 illustrates correlation across separately generated synthetic traces. It neither runs ML-KEM decapsulation nor measures hardware power.
 - **Power leakage during ML-KEM key generation** is a separate case: [Jahandideh, ePrint 2026/2137 (September 22, 2026)](https://eprint.iacr.org/2026/2137) reports a single power trace on optimized `pqm4`/ARM Cortex-M4, combining CBD sign and NTT magnitude leakage to reduce an *estimated* ML-KEM-768 lattice-attack cost. Exhibit 1 instead models power leakage during decapsulation and does not reproduce those measurements.
 - **A key-generation fault can persist into decapsulation:** [Kumar et al., *Keyber*, ePrint 2026/2766 (November 4, 2026)](https://eprint.iacr.org/2026/2766) is a preprint reporting full ML-KEM-512 secret-key recovery on ARM Cortex-M4 after one physical overclock fault during key generation, followed by decapsulation queries against the faulty key. The paper also analyzes other parameter sets, but its end-to-end hardware demonstration is for ML-KEM-512. This requires physical fault access and an oracle, not a public-key-only mathematical break. Exhibit 1 models decapsulation power leakage; the browser does not inject or reproduce this fault. Harden key generation as well as decapsulation.
 - **Faults in rejection sampling** during ML-DSA signing can leak signing-key information (Exhibit 2).

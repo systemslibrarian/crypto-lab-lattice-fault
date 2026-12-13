@@ -173,3 +173,46 @@ test('the synthetic charts identify the scaled signal and scope competing correl
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });
+
+test('changing a trace input retires the earlier coefficient charts', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('./');
+  const chart = page.locator('#trace-canvas');
+  const status = page.locator('#cpa-results');
+  const previous = 'Previous synthetic chart fixture';
+  await expect(status).toContainText('Traces generated');
+  await chart.press('Home');
+  await expect(page.locator('#trace-hover')).toContainText('Hamming-weight signal 1.700');
+
+  const plots = page.locator('#cpa-canvas, #cpa-growth-canvas');
+  await plots.evaluateAll((canvases) => {
+    for (const canvas of canvases as HTMLCanvasElement[]) {
+      const context = canvas.getContext('2d')!;
+      context.fillStyle = '#ff0000';
+      context.fillRect(13, 13, 1, 1);
+    }
+  });
+  await status.evaluate((element, previous) => { element.textContent = previous; }, previous);
+  const input = page.locator('#ct-slider');
+  await input.evaluate((slider: HTMLInputElement) => {
+    slider.value = '0';
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(status).toHaveText('Settings changed. No current correlation result.');
+  await expect(page.locator('#butterfly-grid article')).toHaveCount(0);
+  const clearedPixels = await plots.evaluateAll((canvases) => (canvases as HTMLCanvasElement[])
+    .map(canvas => [...canvas.getContext('2d')!.getImageData(13, 13, 1, 1).data]));
+  expect(clearedPixels).toEqual([[4, 16, 8, 255], [4, 16, 8, 255]]);
+
+  await input.dispatchEvent('change');
+  await expect(status).toHaveText('Traces generated. No current correlation result.');
+  await expect(page.locator('#butterfly-grid article')).toHaveCount(12);
+  await chart.press('Home');
+  await expect(page.locator('#trace-hover')).toContainText('Hamming-weight signal 1.300');
+  await expect(page.getByRole('img', { name: 'Absolute sample correlations for toy coefficient candidates' }))
+    .toHaveAccessibleDescription('Traces generated. No current correlation result.');
+  await expect(page.locator('#attack-1 .attacker-story')).toContainText('eight-value toy butterfly');
+  const scan = await new AxeBuilder({ page }).include('#attack-1')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

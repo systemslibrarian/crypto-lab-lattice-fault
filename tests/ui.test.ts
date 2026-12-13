@@ -144,8 +144,8 @@ describe('Attack 1 — CPA button recovers the key into the panel', () => {
 
     $<HTMLButtonElement>('#run-cpa-btn').click();
     await waitFor(() => /Best correlation/.test(text('#cpa-results')));
-    expect(text('#cpa-results')).toContain('sk[0] = 1234');
-    expect(text('#cpa-results')).toContain('RECOVERED');
+    expect(text('#cpa-results')).toContain('Planted coefficient: 1234');
+    expect(text('#cpa-results')).toContain('ranked first in this sample');
     // The correlation plot was actually drawn (line + the true-key spike).
     const c = drawCalls('#cpa-canvas');
     expect(c.lineTo ?? 0).toBeGreaterThan(0);

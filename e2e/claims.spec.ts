@@ -108,15 +108,15 @@ test('attack 1: CPA recovers the coefficient the page is holding, and its rankin
 
   const text = await panel(page, '#cpa-results');
   const best = grab(text, /Best correlation:\s*k = (\d+) \(([\d.]+)\)/);
-  const correct = grab(text, /Correct key:\s*sk\[0\] = (\d+)/);
+  const correct = grab(text, /Planted coefficient:\s*(\d+)/);
   const lead = grab(text, /Lead over 2nd-best hypothesis: ([\d.]+)/);
 
-  // The "correct key" the panel names is the secret the setup slider holds.
+  // The planted coefficient the panel names is the value the setup slider holds.
   expect(Number(correct[1])).toBe(secret);
   // The headline verdict: the top hypothesis IS that secret.
   expect(Number(best[1])).toBe(secret);
-  expect(text).toContain('✓ RECOVERED');
-  expect(text).not.toContain('top guess is off');
+  expect(text).toContain('✓ ranked first in this sample');
+  expect(text).not.toContain('did not rank first');
 
   // The ranked list must be the same ranking the headline came from.
   const ranked = [...text.matchAll(/k = (\d+) → ([\d.]+)/g)].map((m) => ({
@@ -153,11 +153,11 @@ test('attack 1 failure path: too few traces at maximum noise fails, and says why
   const best = Number(grab(text, /Best correlation:\s*k = (\d+)/)[1]);
 
   // 10 traces at σ = 1.0 is below the SNR the attack needs: the top hypothesis
-  // is not the secret, and the panel must say so and name the remedy.
+  // is not the planted coefficient, and the panel must say so.
   expect(best).not.toBe(secret);
-  expect(text).toContain('top guess is off — add traces or lower noise');
-  expect(text, 'a failed CPA must not claim recovery').not.toContain('✓ RECOVERED');
-  expect(grab(text, /Correct key:\s*sk\[0\] = (\d+)/)[1]).toBe(String(secret));
+  expect(text).toContain('did not rank first in this sample');
+  expect(text, 'a failed ranking must not be reported as first place').not.toContain('✓ ranked first');
+  expect(grab(text, /Planted coefficient:\s*(\d+)/)[1]).toBe(String(secret));
 });
 
 test('attack 1: a focused trace sample decomposes into the exact butterfly Hamming weight below it', async ({
