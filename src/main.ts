@@ -82,9 +82,9 @@ app.innerHTML = `
       <div class="lp-body">
         <div class="lp-prose">
           <p>
-            A <strong>lattice</strong> is a grid of points you get by adding up a fixed set of vectors
-            with whole-number multiples — like every corner you can reach on graph paper using a couple
-            of "step" arrows. ML-KEM combines short secret polynomials with a public matrix and adds
+            A <strong>lattice</strong> is a grid of points you get by adding integer multiples of fixed
+            basis vectors. A negative multiple is a step in the opposite direction. ML-KEM combines
+            short secret polynomials with a public matrix and adds
             small error polynomials. Its security relies on the hardness of the resulting Module-LWE
             problem. These exhibits describe how an implementation can expose information about
             the secret through its physical behavior.
@@ -92,11 +92,13 @@ app.innerHTML = `
           <p>
             In practice ML-KEM and ML-DSA don't store the key as raw grid vectors — they store
             <strong>polynomials</strong> (256 coefficients modulo a prime q — q = 3329 for ML-KEM,
-            q = 8&nbsp;380&nbsp;417 for ML-DSA). Multiplying two polynomials the
-            slow way is 256×256 work. The <strong>NTT</strong> (Number-Theoretic Transform) is the trick that
-            avoids it. For ML-DSA the split goes all the way down: q has a primitive 512th root of unity, so the
-            polynomial is evaluated at <strong>256 points</strong> and a product really is
-            <strong>point-by-point multiplication</strong> — 256 cheap multiplies instead of 65 536.
+            q = 8&nbsp;380&nbsp;417 for ML-DSA). A direct schoolbook product of two dense polynomials
+            forms 256×256 coefficient products before collecting terms. The <strong>NTT</strong>
+            (Number-Theoretic Transform) gives a different representation for multiplication.
+            For ML-DSA, q has a primitive 512th root of unity, so the polynomial is evaluated at
+            <strong>256 points</strong>. With both inputs already transformed, the product uses
+            <strong>256 point-by-point multiplications</strong>. Transforming the inputs or converting
+            the result back to coefficients takes additional work when needed.
             ML-KEM's q has no primitive 512th root of unity, so its transform stops one layer earlier, at
             <strong>128 degree-two factors</strong>: NTT form is 128 degree-one residues, and each
             "pointwise" step multiplies two linear polynomials modulo a quadratic.

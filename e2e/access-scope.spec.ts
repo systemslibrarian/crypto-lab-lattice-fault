@@ -9,6 +9,10 @@ test('the ML-KEM diagram and its accessible name agree on quadratic multiplicati
   await expect(diagram).toContainText('NTT: 128 coefficient pairs');
   await expect(diagram).toContainText('(1 + 2X)(3 + 4X) → 139 + 10X');
   await expect(page.locator('#lattice-primer figcaption')).toContainText('3 + 10X + 8X²');
+  const primer = page.locator('#lattice-primer');
+  await expect(primer).toContainText('A negative multiple is a step in the opposite direction');
+  await expect(primer).toContainText('With both inputs already transformed');
+  await expect(primer).toContainText('the result back to coefficients takes additional work');
   const labelsFit = await diagram.locator('text').evaluateAll(labels => labels.every(label => {
     const { x, width } = (label as SVGTextElement).getBBox();
     return x >= 0 && x + width <= 300;
