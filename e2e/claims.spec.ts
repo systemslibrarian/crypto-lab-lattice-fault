@@ -374,7 +374,7 @@ test('timing model compares the two planted dividend classes', async ({ page }) 
 const abortReadout = async (page: Page) => {
   const text = await panel(page, '#abort-readout');
   const alive = grab(text, /Nonce coefficients still alive: (\d+) of 256 \((\d+) left at zero\)/);
-  const dimension = grab(text, /Embedding dimension required: ℓ\+1 ≈ (\d+) — (.+?)\./);
+  const dimension = grab(text, /Estimated embedding dimension: ℓ\+1 ≈ (\d+) — (.+?)\./);
   return {
     text,
     alive: Number(alive[1]),

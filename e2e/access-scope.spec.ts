@@ -113,6 +113,20 @@ test('the timing chart retires earlier evidence while a rerun is pending or fail
   await expect(status).toContainText('mean gap 1.0 modeled steps');
 });
 
+test('the rejection introduction distinguishes model filtering from signature verification', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('./');
+  await page.locator('#reveal-2 > summary').press('Enter');
+  const intro = page.locator('#attack-2 .exhibit-head');
+  await expect(intro).toContainText('ML-DSA signing checks several conditions');
+  await expect(intro).toContainText('one check, the z bound');
+  await expect(page.locator('#attack-2 .inset-panel').nth(1)).toContainText('including those the modeled z check would discard');
+  await expect(page.locator('#attack-2 .inset-panel').nth(1)).toContainText('does not check complete signature validity');
+  const scan = await new AxeBuilder({ page }).include('#attack-2 .exhibit-head').include('#attack-2 .inset-panel')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('loop-abort scope separates one norm check and the sampled challenge from broader claims', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('./');
@@ -128,7 +142,9 @@ test('loop-abort scope separates one norm check and the sampled challenge from b
   await slider.press('End');
   await expect(page.locator('#abort-value')).toHaveText('256');
   const estimate = page.locator('#abort-readout');
+  await expect(estimate).toContainText('Estimated embedding dimension');
   await expect(estimate).toContainText('ℓ+1 ≈ 291');
+  await expect(page.locator('#attack-4 .inset-panel').first()).toContainText('The estimate alone does not establish recovery');
   await expect(estimate).toContainText('this model gives no smaller projection than the full ring');
   await expect(estimate).toContainText('Other leakage channels require their own evidence.');
   await expect(page.locator('#loopabort-results')).toHaveText('No faulty signature collected yet.');

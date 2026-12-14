@@ -291,29 +291,27 @@ app.innerHTML = `
         <div>
           <p class="kicker">SIMULATED • voltage glitch / EM fault</p>
           <h2>ATTACK 2: FAULT INJECTION ON REJECTION SAMPLING</h2>
-          <p>If the rejection check is skipped, the returned signature coefficients become statistically leaky.</p>
+          <p>ML-DSA signing checks several conditions. This exhibit compares toy coefficient samples with and without one check, the <code>z</code> bound.</p>
         </div>
       </div>
 
       <div class="primer" role="note" aria-label="What's different this time">
         <h3>What's different this time</h3>
         <p class="small-text">
-          ML-DSA checks several bounds before releasing a signature. In this exhibit, only the
-          <code>z</code> bound is modeled. Skipping that check changes which toy coefficients appear
-          in the released sample. The toy nonce range <code>[−γ₁+1, γ₁]</code> is centered at ½, and a
+          Skipping the modeled check changes which toy coefficients appear in the sample. An unchecked candidate can still meet the bound.
+          The toy nonce range <code>[−γ₁+1, γ₁]</code> is centered at ½, and a
           finite sample mean can differ from its expected value.
           <a href="#rejection-countermeasure-note">See the limits of final signature verification</a>.
         </p>
       </div>
 
       <p class="attacker-story">
-        <strong>You are the attacker:</strong> a signing device (an HSM or smartcard) will sign messages you
-        submit. You glitch its power rail right as it evaluates the "is z within the bound?" check, so it
-        forgets to resample. You collect thousands of these leaked signatures and average away the nonce.
+        <strong>Make a prediction:</strong> which series can contain values outside the toy bound?
+        Compare the checked and unchecked samples in the chart and explain what changes.
       </p>
 
       <div class="sim-warning" role="note">
-        ⚠ SIMULATED — this requires invasive fault injection against a signing device. The math is not broken.
+        ⚠ SIMULATED — the model changes the check in software. The cited study reports modified implementations and discusses physical faults separately.
       </div>
 
       <div class="grid-2">
@@ -326,7 +324,7 @@ app.innerHTML = `
 
         <div class="panel inset-panel">
           <h3>Faulted signing</h3>
-          <p class="small-text">Bypassing the rejection check releases signatures that should have been discarded.</p>
+          <p class="small-text">This series shows every toy candidate, including those the modeled <code>z</code> check would discard. It does not check complete signature validity.</p>
           <button id="faulted-sign-btn">Simulate 300 Faulted Signatures</button>
           <div id="faulted-log" class="log-panel" aria-live="polite"></div>
         </div>
@@ -447,14 +445,14 @@ app.innerHTML = `
       <summary>
         <span class="reveal-step">Next attack →</span>
         <span class="reveal-title">Attack 4 · Loop-abort fault on nonce expansion</span>
-        <span class="reveal-hint">The subtlest one: end a loop early and the signature pins its own key inside a tiny lattice. Expand to continue.</span>
+        <span class="reveal-hint">Explore how a simulated early stop changes the nonce in a single-polynomial model.</span>
       </summary>
     <section class="exhibit panel" id="attack-4">
       <div class="exhibit-head">
         <div>
           <p class="kicker">SIMULATED FAULT • REAL LATTICE RECOVERY</p>
           <h2>ATTACK 4: LOOP-ABORT FAULT ON NONCE EXPANSION</h2>
-          <p>Cut the loop that fills the nonce <code>y</code> short and most of <code>y</code> stays zero — which shrinks the lattice hiding the signing key from dimension 256 to a few dozen.</p>
+          <p>In this model, an early stop leaves part of a zero-initialized nonce buffer unwritten. The exhibit studies one polynomial and reports its estimated embedding dimension.</p>
         </div>
       </div>
 
@@ -506,14 +504,13 @@ app.innerHTML = `
       </div>
 
       <p class="attacker-story">
-        <strong>You are the attacker:</strong> a smartcard signing with ML-DSA is on your bench and you have
-        a clock glitcher. You do not try to guess the nonce — you shorten the loop that builds it, take the
-        one signature that comes back, and finish the job with lattice reduction on your laptop.
+        <strong>Make a prediction:</strong> which positions can be nonzero after the simulated loop stops?
+        Move the slider to compare that prefix with the unfaulted endpoint.
       </p>
 
       <div class="sim-warning" role="note">
-        ⚠ SIMULATED FAULT — the glitch is injected in software here. The lattice recovery below, however, is
-        real: it runs an actual LLL over the actual ML-DSA-44 ring in your browser.
+        ⚠ SIMULATED FAULT — a software model with one polynomial. The reduction uses the ML-DSA-44 ring
+        parameters when the browser actually runs it.
       </div>
 
       <div class="grid-2">
@@ -523,8 +520,8 @@ app.innerHTML = `
             <input id="abort-slider" type="range" min="1" max="256" value="8" />
           </label>
           <p class="small-text">
-            Drag it: the strip below shows the nonce collapsing to a short prefix, and the chart shows the
-            lattice dimension an attacker then needs. Earlier abort ⇒ smaller lattice ⇒ easier recovery.
+            Drag it to change how many positions the toy nonce generator fills. The chart estimates
+            an embedding dimension for this fault model. The estimate alone does not establish recovery.
           </p>
           <div class="button-row">
             <button id="run-loopabort-btn">Inject fault, sign, and run the lattice attack</button>
@@ -546,7 +543,7 @@ app.innerHTML = `
 
       <canvas id="dimension-canvas" width="600" height="200" role="img" aria-label="Estimated embedding dimension for the loop-abort model, with reference bands for LLL and BKZ"></canvas>
       <figcaption class="chart-legend">
-        <span class="axes">X: abort point m (surviving nonce coefficients) &nbsp;·&nbsp; Y: embedding dimension ℓ+1 needed, from eq. (2) of the paper</span>
+        <span class="axes">X: abort point m (surviving nonce coefficients) &nbsp;·&nbsp; Y: estimated embedding dimension ℓ+1 from equation (2) of the paper</span>
         <span class="swatch" style="--c:#35d6bb">required dimension (curve)</span>
         <span class="swatch" style="--c:#ff3366">current abort point</span>
         <span class="swatch" style="--c:#ffd166">shaded bands: reduction reach reported in the paper</span>
@@ -588,10 +585,9 @@ app.innerHTML = `
             <em>models</em> the attack — it reports the dimension the reduction would need and says so —
             rather than executing it.</li>
           <li><strong>Scope.</strong> ePrint 2016/449 attacks BLISS, GLP, TESLA, PASSSign and GPV; ML-DSA
-            did not exist when it was written. ML-DSA has the same Fiat–Shamir-with-aborts shape
-            (<code>z = y + c·s₁</code> with <code>y</code> built coefficient by coefficient), so the
-            mechanism carries over, but this exhibit is an adaptation of the paper's attack, not a result
-            reported in it.</li>
+            did not exist when it was written. This exhibit uses the shared signing relation
+            <code>z = y + c·s₁</code> to illustrate one fault model with a single ML-DSA-shaped polynomial.
+            The paper's experiments cover the named schemes.</li>
         </ul>
       </div>
 
@@ -1800,7 +1796,7 @@ function renderAbortReadout(abortAfter: number): void {
   abortReadout.innerHTML = `
     <p><strong>Nonce coefficients still alive:</strong> ${abortAfter} of 256
       (${ML_DSA_44.n - abortAfter} left at zero).</p>
-    <p><strong>Embedding dimension required:</strong> ℓ+1 ≈ ${rounded}
+    <p><strong>Estimated embedding dimension:</strong> ℓ+1 ≈ ${rounded}
       &mdash; ${reach}.</p>
     <p class="small-text">This model estimate uses eq. (2) of Espitau et al. with ML-DSA-44's
       q = ${ML_DSA_44.q.toLocaleString()} and η = ${ML_DSA_44.eta}. It addresses only the

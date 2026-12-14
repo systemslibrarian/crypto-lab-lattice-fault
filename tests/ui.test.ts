@@ -220,12 +220,12 @@ describe('Attack 4 — loop-abort fault and the lattice recovery', () => {
     expect(drawCalls('#dimension-canvas').lineTo ?? 0).toBeGreaterThan(50);
   });
 
-  it('the abort slider updates the required-dimension readout', () => {
+  it('the abort slider updates the dimension estimate', () => {
     const slider = $<HTMLInputElement>('#abort-slider');
     slider.value = '4';
     slider.dispatchEvent(new Event('input'));
     expect(text('#abort-value')).toBe('4');
-    expect(text('#abort-readout')).toMatch(/Embedding dimension required/);
+    expect(text('#abort-readout')).toMatch(/Estimated embedding dimension/);
     expect(text('#abort-readout')).toMatch(/4 of 256/);
   });
 
@@ -258,7 +258,7 @@ describe('Attack 4 — loop-abort fault and the lattice recovery', () => {
   it('never claims the nonce is recomputable from public data', () => {
     const section = text('#attack-4');
     expect(section).toMatch(/deterministic variant/);
-    expect(section).toMatch(/H\(K ‖ rnd ‖ μ\)/);
+    expect(section).toMatch(/H\(K ‖ rnd ‖ μ, 64\)/);
     expect(section).not.toMatch(/recompute .{0,20}y .{0,20}from public data/i);
   });
 });

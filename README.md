@@ -17,7 +17,7 @@ This browser demo explains implementation attacks against ML-KEM and ML-DSA, the
 
 In the demo, you can generate simulated power traces, explore the toy coefficient-correlation exhibit, compare normal and faulted signing behavior, and change the modeled ExpandMask abort point. In Exhibit 1, the starting input and planted coefficient feed an eight-value classroom calculation. The charts report sample correlations for one coefficient rather than a complete key. Changing the setup clears earlier trace and correlation evidence.
 
-The fixed rejection batch evaluates 300 toy signing attempts. The log counts accepted and discarded candidates by the single modeled z bound. FIPS 204 Algorithm 7 retries in a complete signing procedure until all its conditions are met.
+The fixed rejection batch evaluates 300 toy signing attempts. The checked series contains candidates that meet the modeled z bound. The unchecked series can include candidates that would fail that bound. [FIPS 204 Algorithm 7](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=35) retries in the complete signing procedure until all its checks pass.
 
 ## What Can Go Wrong
 
