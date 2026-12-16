@@ -477,10 +477,9 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await openDisclosure(page, 'reveal-4');
   await scan(page, `${theme} / attack 4 revealed (idle panel)`);
 
-  // m = 256 is the "the fault buys nothing" branch of the readout, and the only
-  // one that renders the `no projection is smaller than the ring` wording.
+  // At m = 256 all positions were sampled, so this model offers no smaller projection.
   await setRange(page, '#abort-slider', '256');
-  await expect(page.locator('#abort-readout')).toContainText('leaks nothing');
+  await expect(page.locator('#abort-readout')).toContainText('no smaller projection');
   await scan(page, `${theme} / attack 4 abort at m=256`);
 
   // Past the in-browser cap the readout grows an extra "models the attack"

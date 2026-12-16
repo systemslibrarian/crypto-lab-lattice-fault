@@ -28,6 +28,13 @@ test('signing mode and deployment guidance bound the fault lesson', async ({ pag
   const signing = page.getByRole('note', { name: 'What this attack is not' });
   const section = page.locator('#reveal-4');
   await section.locator('summary').click();
+  const mask = page.getByRole('note', { name: "What's different this time" });
+  await expect(mask).toContainText('four polynomials of 256 coefficients each for ML-DSA-44');
+  await expect(mask).toContainText('The slider models one of those polynomials');
+  const slider = page.getByRole('slider', { name: /Modeled polynomial/ });
+  await slider.press('End');
+  await expect(slider).toHaveValue('256');
+  await expect(page.locator('#abort-readout')).toContainText('no smaller projection');
   await expect(signing).toContainText('SHAKE256');
   await expect(signing).toContainText('64 bytes');
   await expect(signing).toContainText('32 zero bytes');
@@ -38,7 +45,7 @@ test('signing mode and deployment guidance bound the fault lesson', async ({ pag
   );
   const takeaway = page.getByText('Choose and test countermeasures for the exposures that apply.', { exact: false });
   await expect(takeaway).toHaveCount(1);
-  const { violations } = await new AxeBuilder({ page }).include('#attack-4 .misconception')
+  const { violations } = await new AxeBuilder({ page }).include('#attack-4 .misconception').include('#attack-4 .primer')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });

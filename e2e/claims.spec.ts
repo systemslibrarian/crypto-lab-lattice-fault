@@ -373,12 +373,12 @@ test('timing model compares the two planted dividend classes', async ({ page }) 
 
 const abortReadout = async (page: Page) => {
   const text = await panel(page, '#abort-readout');
-  const alive = grab(text, /Nonce coefficients still alive: (\d+) of 256 \((\d+) left at zero\)/);
+  const sampled = grab(text, /Sampled positions in this polynomial: (\d+) of 256 \((\d+) left at zero\)/);
   const dimension = grab(text, /Estimated embedding dimension: ℓ\+1 ≈ (\d+) — (.+?)\./);
   return {
     text,
-    alive: Number(alive[1]),
-    zeros: Number(alive[2]),
+    sampled: Number(sampled[1]),
+    zeros: Number(sampled[2]),
     dimension: Number(dimension[1]),
     reach: dimension[2],
   };
@@ -396,8 +396,8 @@ test('attack 4: the abort readout accounts for all 256 coefficients and grades i
 
     const readout = await abortReadout(page);
     // Parts sum to the whole: sampled + never-written = the ring degree.
-    expect(readout.alive).toBe(Number(m));
-    expect(readout.alive + readout.zeros, `m = ${m} must account for all 256 coefficients`).toBe(256);
+    expect(readout.sampled).toBe(Number(m));
+    expect(readout.sampled + readout.zeros, `m = ${m} must account for all 256 coefficients`).toBe(256);
 
     // Required dimension grows with the abort point — the "fault buys dimension"
     // claim the exhibit is built on.
@@ -406,8 +406,8 @@ test('attack 4: the abort readout accounts for all 256 coefficients and grades i
 
     // The verdict wording must match the number it just printed.
     const expectedReach =
-      readout.dimension > 256
-        ? 'no projection is smaller than the ring — the signature leaks nothing'
+      readout.dimension >= 256
+        ? 'this model gives no smaller projection than the full ring'
         : readout.dimension <= 70
           ? 'inside LLL reach'
           : readout.dimension <= 115
@@ -419,11 +419,11 @@ test('attack 4: the abort readout accounts for all 256 coefficients and grades i
     expect(readout.text.includes('models the attack rather than running it')).toBe(Number(m) > 16);
   }
 
-  // The unfaulted signature is the control: it leaks nothing.
+  // All positions were sampled, so the model offers no smaller projection.
   const full = await abortReadout(page);
-  expect(full.alive).toBe(256);
+  expect(full.sampled).toBe(256);
   expect(full.zeros).toBe(0);
-  expect(full.reach).toContain('leaks nothing');
+  expect(full.reach).toContain('no smaller projection');
 
   expect(await canvasColours(page, '#nonce-canvas')).toBeGreaterThan(5);
   expect(await canvasColours(page, '#dimension-canvas')).toBeGreaterThan(5);

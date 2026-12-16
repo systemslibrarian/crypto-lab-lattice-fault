@@ -480,13 +480,12 @@ app.innerHTML = `
       <div class="primer" role="note" aria-label="What's different this time">
         <h3>What's different this time</h3>
         <p class="small-text">
-          Attacks 1–3 read a leak or skipped a check. This one <em>shortens a loop</em>. ML-DSA masks the
-          secret in every signature as <code>z = y + c·s₁</code>, where the nonce <code>y</code> is 256
-          coefficients that <strong>ExpandMask</strong> (FIPS 204 Algorithm 34, via the per-coefficient
-          BitUnpack loop of Algorithm 19) writes <em>one at a time</em>. A fault on the loop counter — or a
-          skipped back-jump — ends that loop after <code>m</code> iterations. Coefficients
-          <code>y₀ … y₍ₘ₋₁₎</code> are real samples; <code>yₘ … y₂₅₅</code> are still the zeros the output
-          buffer started with.
+          In ML-DSA signing, <code>z = y + c·s₁</code> uses a vector of mask polynomials <code>y</code>.
+          <strong>ExpandMask</strong> (<a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=48">FIPS 204 Algorithm 34</a>)
+          produces four polynomials of 256 coefficients each for ML-DSA-44 (Table 1). The slider models
+          one of those polynomials. Its zero-initialized buffer has <code>m</code> sampled positions,
+          and the remaining positions
+          retain their initial zeros.
         </p>
         <p class="small-text">
           The attacker never learns <code>y</code> and never tries to. What they get is a signature whose
@@ -495,9 +494,9 @@ app.innerHTML = `
         </p>
         <p class="formula-line"><code>c⁻¹z − s₁ ≡ c⁻¹y ≡ Σ<sub>i&lt;m</sub> y<sub>i</sub>·(c⁻¹xⁱ) &nbsp;(mod q)</code></p>
         <p class="small-text">
-          so <code>c⁻¹z</code> sits close to the lattice spanned by just <code>m</code> vectors, and the
-          <em>offset is the secret</em>. Project that relation onto a few dozen coordinates and lattice
-          reduction reads <code>s₁</code> straight out — from a <strong>single</strong> faulty signature.
+          In this single-polynomial model, the short offset is the modeled component of <code>s₁</code>.
+          The dimension chart is an estimate. The separate recovery check compares its result with
+          that one planted polynomial.
         </p>
       </div>
 
@@ -530,7 +529,7 @@ app.innerHTML = `
       <div class="grid-2">
         <div class="panel inset-panel">
           <h3>Where does the fault land?</h3>
-          <label>ExpandMask loop aborts after m = <span id="abort-value">8</span> of 256 coefficients
+          <label>Modeled polynomial has m = <span id="abort-value">8</span> of 256 sampled positions
             <input id="abort-slider" type="range" min="1" max="256" value="8" />
           </label>
           <p class="small-text">
@@ -547,7 +546,7 @@ app.innerHTML = `
         </div>
       </div>
 
-      <canvas id="nonce-canvas" width="600" height="150" role="img" aria-label="Nonce coefficient strips: the honest run fills all 256 coefficients, the faulted run stops at the abort point and leaves the rest zero"></canvas>
+      <canvas id="nonce-canvas" width="600" height="150" role="img" aria-label="Sampled positions in one mask polynomial, comparing all 256 with a shorter prefix and a zero-filled suffix"></canvas>
       <figcaption class="chart-legend">
         <span class="axes">Each strip is the 256 coefficients of y, index 0 on the left</span>
         <span class="swatch" style="--c:#00d4ff">coefficient the loop actually sampled (shade = magnitude)</span>
@@ -1819,7 +1818,7 @@ function renderAbortReadout(abortAfter: number): void {
           : 'beyond the reduction reach reported in the paper';
 
   abortReadout.innerHTML = `
-    <p><strong>Nonce coefficients still alive:</strong> ${abortAfter} of 256
+    <p><strong>Sampled positions in this polynomial:</strong> ${abortAfter} of 256
       (${ML_DSA_44.n - abortAfter} left at zero).</p>
     <p><strong>Estimated embedding dimension:</strong> ℓ+1 ≈ ${rounded}
       &mdash; ${reach}.</p>
