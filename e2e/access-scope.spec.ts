@@ -147,7 +147,7 @@ test('loop-abort scope separates one norm check and the sampled challenge from b
   await expect(page.locator('#attack-4 .inset-panel').first()).toContainText('The estimate alone does not establish recovery');
   await expect(estimate).toContainText('this model gives no smaller projection than the full ring');
   await expect(estimate).toContainText('Other leakage channels require their own evidence.');
-  await expect(page.locator('#loopabort-results')).toHaveText('No faulty signature collected yet.');
+  await expect(page.locator('#loopabort-results')).toHaveText('Abort point changed. No result for the current setting.');
   const scan = await new AxeBuilder({ page }).include('#loop-abort-verdict-scope').include('#abort-readout')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
@@ -234,5 +234,23 @@ test('changing a trace input retires the earlier coefficient charts', async ({ p
   await expect(page.locator('#attack-1 .attacker-story')).toContainText('eight-value toy butterfly');
   const scan = await new AxeBuilder({ page }).include('#attack-1')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
+test('changing the loop-abort input retires the previous classroom result', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('#reveal-4 > summary').click();
+  const result = page.locator('#loopabort-results');
+  // Seed the visible status only. This test never starts the recovery exercise.
+  await result.evaluate((element) => {
+    element.textContent = 'Earlier result at m = 8.';
+  });
+  const slider = page.locator('#abort-slider');
+  await slider.press('End');
+  await expect(slider).toBeFocused();
+  await expect(page.locator('#abort-value')).toHaveText('256');
+  await expect(result).toHaveText('Abort point changed. No result for the current setting.');
+  const scan = await new AxeBuilder({ page }).include('#loopabort-results').include('#abort-readout')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });

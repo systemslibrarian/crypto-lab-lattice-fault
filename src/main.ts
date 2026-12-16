@@ -1623,11 +1623,12 @@ const runLoopAbortButton = must<HTMLButtonElement>('#run-loopabort-btn');
 /**
  * The nonce drawn in the strips. It starts as one real ExpandMask output so the
  * strip is populated before anything is run, and is replaced by the honest
- * nonce of the last actual attack run. Truncating it at m is exactly what the
- * faulted device produces — the abort only shortens the loop, it does not
- * change the coefficients that were already written.
+ * nonce of the current run until the abort point changes. Truncating it at m
+ * leaves the coefficients already written unchanged.
  */
-let displayNonce = expandMaskPoly(new Uint8Array(64).fill(0x5a), 0);
+const previewNonce = expandMaskPoly(new Uint8Array(64).fill(0x5a), 0);
+let displayNonce = previewNonce;
+let loopAbortRevision = 0;
 
 /** Draw the honest and faulted nonce as 256-cell strips with the abort marker. */
 function drawNonceStrips(abortAfter: number): void {
@@ -1819,15 +1820,23 @@ function refreshAbortViews(): void {
   renderAbortReadout(abortAfter);
 }
 
-abortSlider.addEventListener('input', refreshAbortViews);
+abortSlider.addEventListener('input', () => {
+  loopAbortRevision += 1;
+  displayNonce = previewNonce;
+  loopAbortResults.textContent = 'Abort point changed. No result for the current setting.';
+  refreshAbortViews();
+});
 
 runLoopAbortButton.addEventListener('click', () => {
+  const revision = loopAbortRevision;
+  const abortAfter = Number(abortSlider.value);
   void withBusy(runLoopAbortButton, 'Reducing lattice…', async () => {
-    const abortAfter = Number(abortSlider.value);
+    if (revision !== loopAbortRevision) return;
     loopAbortResults.innerHTML =
       `<p>Aborting ExpandMask after ${abortAfter} coefficients, signing, then reducing…</p>`;
     await nextFrame();
 
+    if (revision !== loopAbortRevision) return;
     const result = runLoopAbortAttack(abortAfter);
     // Show the nonce this run actually expanded, not the placeholder.
     displayNonce = result.honestY;
