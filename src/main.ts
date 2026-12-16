@@ -423,6 +423,20 @@ app.innerHTML = `
         <span class="swatch" style="--c:#00d4ff">planted class 0 (small dividend)</span>
         <span class="swatch" style="--c:#ff3366">planted class 1 (large dividend)</span>
       </figcaption>
+      <details id="timing-counts" hidden>
+        <summary>Show sample counts by modeled step</summary>
+        <table>
+          <caption></caption>
+          <thead>
+            <tr>
+              <th scope="col">Modeled steps</th>
+              <th scope="col">Small-dividend samples</th>
+              <th scope="col">Large-dividend samples</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </details>
       <div class="context-bar">
         The variable-step model counts restoring-division loop steps for the planted operands.
         The fixed-step control assigns three operations to each operand. These counts illustrate how
@@ -432,11 +446,11 @@ app.innerHTML = `
       <div id="timing-results" class="result-box" aria-live="polite">No modeled step counts yet.</div>
       <p class="exhibit-ref">
         Real-world basis: Bernstein et al., <em>KyberSlash: Exploiting secret-dependent division timings in
-        Kyber implementations</em>, 2024 — recovered ML-KEM keys on Cortex-M4 / Raspberry Pi; since patched
-        by replacing the known division on affected paths.
-        <a href="https://kyberslash.cr.yp.to/" target="_blank" rel="noopener">kyberslash.cr.yp.to</a>
+        Kyber implementations</em>, TCHES 2025. The experiments used affected builds of Kyber, the
+        predecessor to standardized ML-KEM, on a Cortex-M4 and a Raspberry Pi 2.
+        <a href="https://kyberslash.cr.yp.to/papers.html" target="_blank" rel="noopener">Author publication page</a>
         ·
-        <a href="https://eprint.iacr.org/2024/1049" target="_blank" rel="noopener">ePrint 2024/1049</a>
+        <a href="https://doi.org/10.46586/tches.v2025.i2.209-234" target="_blank" rel="noopener">Journal DOI</a>
       </p>
     </section>
     </details>
@@ -716,9 +730,8 @@ app.innerHTML = `
           </li>
           <li>
             <strong>KyberSlash timing →</strong> Bernstein et al., <em>Exploiting secret-dependent division
-            timings in Kyber</em>, 2024.
-            <a href="https://kyberslash.cr.yp.to/" target="_blank" rel="noopener">kyberslash.cr.yp.to</a> ·
-            <a href="https://eprint.iacr.org/2024/1049" target="_blank" rel="noopener">ePrint 2024/1049</a>
+            timings in Kyber implementations</em>, TCHES 2025, pp. 209–234.
+            <a href="https://doi.org/10.46586/tches.v2025.i2.209-234" target="_blank" rel="noopener">Journal DOI</a>
           </li>
           <li>
             <strong>Loop-abort faults →</strong> Espitau, Fouque, Gérard &amp; Tibouchi, <em>Loop-Abort Faults
@@ -1090,6 +1103,9 @@ const cpaGrowthCanvas = must<HTMLCanvasElement>('#cpa-growth-canvas');
 const rejectionCanvas = must<HTMLCanvasElement>('#rejection-canvas');
 const timingCanvas = must<HTMLCanvasElement>('#timing-canvas');
 const timingChartModel = must<HTMLSpanElement>('#timing-chart-model');
+const timingCounts = must<HTMLDetailsElement>('#timing-counts');
+const timingCountsCaption = must<HTMLTableCaptionElement>('#timing-counts caption');
+const timingCountsBody = must<HTMLTableSectionElement>('#timing-counts tbody');
 const nonceCanvas = must<HTMLCanvasElement>('#nonce-canvas');
 const dimensionCanvas = must<HTMLCanvasElement>('#dimension-canvas');
 const traceHover = must<HTMLDivElement>('#trace-hover');
@@ -1515,6 +1531,12 @@ function drawClusterHistogram(experiment: ClusterExperiment, kind: TimingKey): v
 
   const small = binCounts(experiment.small);
   const large = binCounts(experiment.large);
+  timingCountsCaption.textContent = `${title}: samples at each modeled step count`;
+  timingCountsBody.innerHTML = small.map((count, i) =>
+    `<tr><th scope="row">${i + 1}</th><td>${count}</td><td>${large[i]}</td></tr>`
+  ).join('');
+  timingCounts.hidden = false;
+
   const peak = Math.max(experiment.small.length, experiment.large.length, 1);
   const plotBottom = timingCanvas.height - 27;
   const binWidth = (timingCanvas.width - 24) / maxSteps;
@@ -1588,6 +1610,8 @@ async function runTiming(kind: TimingKey): Promise<void> {
   clearPlot(timingCanvas);
   timingCanvas.setAttribute('aria-label', 'No timing model chart is currently shown');
   timingChartModel.textContent = 'Model running. No current chart.';
+  timingCounts.hidden = true;
+  timingCountsBody.replaceChildren();
   timingResults.innerHTML = `<p>Running the ${timingLabels[kind].toLowerCase()} model…</p>`;
   await nextFrame();
   try {

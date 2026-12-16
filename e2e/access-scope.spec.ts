@@ -55,6 +55,11 @@ test('timing and physical access are distinct assumptions', async ({ page }) => 
   await expect(timing.getByRole('note').filter({ hasText: 'the chart compares model steps' }))
     .toContainText('from a separate device over a serial link');
   await expect(timing.getByRole('img', { name: 'Modeled operation steps for two planted dividend classes' })).toBeVisible();
+  await expect(timing.getByText('predecessor to standardized ML-KEM', { exact: false })).toBeVisible();
+  await expect(timing.getByRole('link', { name: 'Journal DOI' })).toHaveAttribute(
+    'href',
+    'https://doi.org/10.46586/tches.v2025.i2.209-234',
+  );
   const { violations } = await new AxeBuilder({ page })
     .include('.app-shell > .sim-warning')
     .include('#attack-3')
@@ -72,8 +77,14 @@ test('the timing chart retires earlier evidence while a rerun is pending or fail
   const fixed = page.getByRole('button', { name: 'Run Fixed-Step Model' });
   const chart = page.locator('#timing-chart-model');
   const status = page.locator('#timing-results');
+  const counts = page.getByText('Show sample counts by modeled step');
+  await expect(counts).toBeHidden();
   await variable.click();
   await expect(chart).toHaveText('Showing: Variable-step divide.');
+  await counts.press('Enter');
+  const variableTable = page.getByRole('table', { name: /Variable-step divide/ });
+  await expect(variableTable.getByRole('rowheader')).toHaveText(['1', '2', '3']);
+  await expect(variableTable.getByRole('cell')).toHaveText(['4000', '0', '0', '4000', '0', '0']);
   const priorPlot = await page.locator('#timing-canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
 
   await page.evaluate(() => {
@@ -96,17 +107,25 @@ test('the timing chart retires earlier evidence while a rerun is pending or fail
   await variable.click();
   await expect(fixed).toBeDisabled();
   await expect(chart).toHaveText('Model running. No current chart.');
+  await expect(counts).toBeHidden();
   await expect(page.getByRole('img', { name: 'No timing model chart is currently shown' })).toBeVisible();
   const pendingPlot = await page.locator('#timing-canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   expect(pendingPlot).not.toBe(priorPlot);
   await expect(page.locator('html')).toHaveAttribute('data-classroom-timing-paused', 'yes');
   await page.evaluate(() => window.dispatchEvent(new Event('fail-classroom-timing-rerun')));
   await expect(chart).toHaveText('Model incomplete. No current chart.');
+  await expect(counts).toBeHidden();
   await expect(status).toContainText('The model did not finish');
 
   await fixed.click();
   await expect(chart).toHaveText('Showing: Fixed-step control.');
   await expect(status).toContainText('mean gap 0.0 modeled steps');
+  const table = page.getByRole('table', { name: /Fixed-step control/ });
+  await expect(table.getByRole('rowheader')).toHaveText(['1', '2', '3']);
+  await expect(table.getByRole('cell')).toHaveText(['0', '0', '0', '0', '4000', '4000']);
+  const { violations } = await new AxeBuilder({ page }).include('#timing-counts')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
   await expect(status).not.toContainText('Variable-step divide:');
   await variable.click();
   await expect(chart).toHaveText('Showing: Variable-step divide.');

@@ -88,7 +88,7 @@ implementation-risk mechanisms from the papers.
 | --- | --- |
 | 1 — NTT power analysis | Primas, Pessl & Mangard, *Single-Trace Side-Channel Attacks on Masked Lattice-Based Encryption*, CHES 2017 — [ePrint 2017/594](https://eprint.iacr.org/2017/594) |
 | 2 — Rejection-sampling fault | Azevedo-Oliveira, Calle Viera, Cogliati & Goubin, *Finding a polytope: A practical fault attack against Dilithium*, 2025 — [ePrint 2025/195](https://eprint.iacr.org/2025/195) |
-| 3 — KyberSlash timing | Bernstein et al., *Exploiting secret-dependent division timings in Kyber*, 2024 — [kyberslash.cr.yp.to](https://kyberslash.cr.yp.to/) · [ePrint 2024/1049](https://eprint.iacr.org/2024/1049) |
+| 3 — KyberSlash timing | Bernstein et al., *KyberSlash: Exploiting secret-dependent division timings in Kyber implementations*, TCHES 2025, pp. 209–234 — [journal DOI](https://doi.org/10.46586/tches.v2025.i2.209-234) |
 | 4 — Loop-abort fault on the nonce | Espitau, Fouque, Gérard & Tibouchi, *Loop-Abort Faults on Lattice-Based Fiat–Shamir and Hash-and-Sign Signatures*, SAC 2016 — [ePrint 2016/449](https://eprint.iacr.org/2016/449) |
 
 The numbers shown in-browser (recovered keys, recovery rates, timing gaps) are produced by the actual
