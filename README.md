@@ -122,7 +122,7 @@ The October 2026 preprint evaluates 1,000 different-key traces. Its reported 99%
 
 Schupp et al., [Unshuffling Fisher-Yates, ePrint 2026/2658](https://eprint.iacr.org/2026/2658) (received 27 October, approved 28 October 2026), is a preprint reporting a physical power side-channel attack. Leakage from Fisher-Yates permutation generation reveals the shuffled execution order; combining it with shuffled ML-DSA-44 NTT leakage recovers the secret polynomial s1, directly or with remaining coefficients enumerated. A single trace concerns an individual shuffle; the full polynomial-recovery experiment uses multiple measurements. Protect permutation generation as well as the shuffled operations. This is not a mathematical break of ML-DSA.
 
-Attack 5 now qualifies the shuffling recommendation. This browser simulation does not capture physical traces or reproduce the hardware attack.
+The countermeasure summary qualifies the shuffling recommendation. This browser simulation does not capture physical traces or reproduce the hardware attack.
 
 ## Citation and NTT review — 15 November 2026
 

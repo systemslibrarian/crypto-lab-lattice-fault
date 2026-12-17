@@ -280,3 +280,16 @@ test('changing the loop-abort input retires the previous classroom result', asyn
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the tour distinguishes observation from faults and ends with a summary', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('./');
+  const tour = page.getByRole('navigation', { name: 'Tour of the four attacks' });
+  await expect(tour).toContainText('power and timing examples observe side channels');
+  await expect(tour).toContainText('fault examples change the computation');
+  await expect(tour.getByRole('link')).toHaveCount(4);
+  await expect(page.getByRole('heading', { name: 'Countermeasure summary' })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include('.toc').include('#attack-5 .exhibit-head')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});

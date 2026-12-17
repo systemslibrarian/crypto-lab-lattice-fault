@@ -61,9 +61,9 @@ app.innerHTML = `
     <nav class="toc panel" aria-label="Tour of the four attacks">
       <h2 class="toc-title">Start here — four implementation attacks, in order</h2>
       <p class="toc-lede">
-        Each attack targets a different physical leak. Read them top to bottom: the vocabulary
-        builds up, and each one is a little more subtle than the last. The last exhibit steps back
-        to the big picture.
+        The power and timing examples observe side channels during a computation. The two fault
+        examples change the computation. Follow the four demonstrations in order, then compare
+        their defenses in the countermeasure summary.
       </p>
       <ol class="toc-list">
         <li><a href="#attack-1"><span class="toc-num">1</span> <span class="toc-label">Power analysis</span> <span class="toc-what">read the chip's power draw during the NTT multiply</span></a></li>
@@ -626,7 +626,7 @@ app.innerHTML = `
       <div class="exhibit-head">
         <div>
           <p class="kicker">Implementation security</p>
-          <h2>ATTACK 5: THE BIGGER PICTURE</h2>
+          <h2>Countermeasure summary</h2>
           <p>Mathematical security and implementation security are separate requirements for deployed PQC.</p>
         </div>
       </div>
