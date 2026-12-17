@@ -417,7 +417,9 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scan(page, `${theme} / attack 1 sliders at min`);
 
   await page.locator('#generate-traces-btn').click();
-  await expect(page.locator('#cpa-results')).toContainText('Ready to test');
+  // Since 53fb388 the status says no correlation result is current until CPA
+  // runs on these traces (it used to say "Ready to test").
+  await expect(page.locator('#cpa-results')).toHaveText('Traces generated. No current correlation result.');
   await scan(page, `${theme} / attack 1 traces generated`);
 
   // The trace readout is keyboard-operable; the focused sample lights up a
@@ -460,14 +462,16 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scan(page, `${theme} / attack 3 revealed (idle panel)`);
 
   await page.locator('#run-vulnerable-btn').click();
-  await expect(page.locator('#timing-results')).toContainText('Vulnerable divide', {
+  await expect(page.locator('#timing-results')).toContainText('Variable-step divide:', {
     timeout: 120_000,
   });
   await expect(page.locator('#run-vulnerable-btn')).toBeEnabled();
   await scan(page, `${theme} / attack 3 vulnerable divide`);
 
   await page.locator('#run-constant-btn').click();
-  await expect(page.locator('#timing-results')).toContainText('Comparison', {
+  // Labels and the both-models sentence changed in 4ae9805 ("Vulnerable divide",
+  // "Comparison:" became the variable-step / fixed-step wording below).
+  await expect(page.locator('#timing-results')).toContainText('The fixed-step control uses three steps for every sample by construction.', {
     timeout: 120_000,
   });
   await expect(page.locator('#run-constant-btn')).toBeEnabled();

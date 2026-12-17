@@ -531,7 +531,11 @@ test('attack 4 failure path: past the in-browser cap the lattice step is skipped
   expect(Number(reason[1])).toBe(40);
   expect(Number(reason[3])).toBe(16);
   expect(Number(reason[2])).toBeGreaterThan(Number(reason[3]));
-  expect(text).toContain('only the lattice step was skipped');
+  // Only the lattice step was skipped: the computed parts above still stand,
+  // and no recovery verdict is given (wording since 9d57ffb).
+  expect(text).toContain('The dimension analysis below still applies.');
+  expect(text).toContain('The displayed norm check still applies.');
+  expect(text).toContain('There is no recovery verdict for this run.');
 
   // A skipped reduction must not report a recovery.
   expect(text, 'a skipped lattice step must not claim recovered coefficients').not.toContain('Recovered s₁');
