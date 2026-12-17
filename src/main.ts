@@ -67,9 +67,9 @@ app.innerHTML = `
       </p>
       <ol class="toc-list">
         <li><a href="#attack-1"><span class="toc-num">1</span> <span class="toc-label">Power analysis</span> <span class="toc-what">read the chip's power draw during the NTT multiply</span></a></li>
-        <li><a href="#attack-2"><span class="toc-num">2</span> <span class="toc-label">Fault injection</span> <span class="toc-what">glitch away the rejection check so it leaks the key</span></a></li>
+        <li><a href="#attack-2"><span class="toc-num">2</span> <span class="toc-label">Fault injection</span> <span class="toc-what">a skipped bound check can expose information about the modeled secret</span></a></li>
         <li><a href="#attack-3"><span class="toc-num">3</span> <span class="toc-label">Timing (KyberSlash)</span> <span class="toc-what">a secret-dependent division runs for a different number of cycles</span></a></li>
-        <li><a href="#attack-4"><span class="toc-num">4</span> <span class="toc-label">Loop-abort fault</span> <span class="toc-what">cut the nonce-generation loop short so most of the nonce is zero</span></a></li>
+        <li><a href="#attack-4"><span class="toc-num">4</span> <span class="toc-label">Loop-abort fault</span> <span class="toc-what">an early stop can leave a zero suffix in the modeled mask</span></a></li>
       </ol>
     </nav>
 

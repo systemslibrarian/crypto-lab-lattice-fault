@@ -288,6 +288,10 @@ test('the tour distinguishes observation from faults and ends with a summary', a
   await expect(tour).toContainText('power and timing examples observe side channels');
   await expect(tour).toContainText('fault examples change the computation');
   await expect(tour.getByRole('link')).toHaveCount(4);
+  await expect(tour.getByRole('link', { name: /a skipped bound check can expose information about the modeled secret/ }))
+    .toHaveAttribute('href', '#attack-2');
+  await expect(tour.getByRole('link', { name: /an early stop can leave a zero suffix in the modeled mask/ }))
+    .toHaveAttribute('href', '#attack-4');
   await expect(page.getByRole('heading', { name: 'Countermeasure summary' })).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).include('.toc').include('#attack-5 .exhibit-head')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
