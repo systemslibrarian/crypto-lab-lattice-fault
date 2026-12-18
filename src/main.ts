@@ -225,14 +225,14 @@ app.innerHTML = `
         </div>
       </div>
 
-      <canvas id="trace-canvas" width="600" height="220" tabindex="0" role="img" aria-label="Synthetic power traces for a pedagogical NTT leakage model. Focus and use the arrow keys to read each sample."></canvas>
-      <figcaption class="chart-legend">
+      <canvas id="trace-canvas" width="600" height="220" tabindex="0" role="img" aria-label="Synthetic power traces for a pedagogical NTT leakage model. Focus and use the arrow keys to read samples from the first trace." aria-describedby="trace-legend"></canvas>
+      <figcaption id="trace-legend" class="chart-legend">
         <span class="axes">X: NTT sample index &nbsp;·&nbsp; Y: simulated power (0.1 × Hamming weight + noise)</span>
-        <span class="swatch" style="--c:#00ff66">first 5 synthetic traces — one per input coefficient</span>
-        <span class="swatch swatch-dash" style="--c:#ffaa00">noise-free Hamming-weight signal (power = this + noise)</span>
+        <span class="swatch" style="--c:#00ff66">Five simulated traces, each with a different input value</span>
+        <span class="swatch swatch-dash" style="--c:#ffaa00">Noise-free signal for the first trace only</span>
         <span class="swatch" style="--c:#ff3366">hovered sample &rarr; its butterfly card</span>
       </figcaption>
-      <div id="trace-hover" class="hint-line">Hover, tap, or focus the trace and use &larr; &rarr; keys: each sample lights up the butterfly card whose Hamming weight produced it, and the amber dashed line is the noise-free signal the noisy traces wiggle around.</div>
+      <div id="trace-hover" class="hint-line">Hover, tap, or focus the chart and use &larr; &rarr; to inspect a sample from the first trace. The readout highlights the corresponding butterfly operation.</div>
       <div id="butterfly-grid" class="butterfly-grid"></div>
       <canvas id="cpa-canvas" width="600" height="220" role="img" aria-label="Absolute sample correlations for toy coefficient candidates" aria-describedby="cpa-results"></canvas>
       <figcaption class="chart-legend">
@@ -1230,7 +1230,7 @@ async function generateTraces(): Promise<void> {
 
   redrawTrace(null);
   renderButterflies(traceState.secret, firstCipher);
-  traceHover.textContent = 'Focus the trace and use the arrow keys to inspect a sample.';
+  traceHover.textContent = 'Focus the chart and use the arrow keys to inspect a sample from the first trace.';
   cpaResults.textContent = 'Traces generated. No current correlation result.';
 }
 

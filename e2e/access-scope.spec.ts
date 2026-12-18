@@ -214,8 +214,28 @@ test('the synthetic charts identify the scaled signal and scope competing correl
   await expect(plot).toContainText('best competing candidate');
   await expect(page.locator('.why-strip').filter({ has: growth })).toContainText('can rise or fall');
   await expect(page.locator('.why-strip').filter({ has: growth })).toContainText('does not guarantee');
-  await expect(page.locator('#trace-canvas + figcaption')).toContainText('0.1 × Hamming weight + noise');
-  const { violations } = await new AxeBuilder({ page }).include('.why-strip:has(#cpa-growth-canvas)')
+  const trace = page.locator('#trace-canvas');
+  const legend = page.locator('#trace-canvas + figcaption');
+  await expect(legend).toContainText('0.1 × Hamming weight + noise');
+  await expect(legend).toContainText('Five simulated traces, each with a different input value');
+  await expect(legend).toContainText('Noise-free signal for the first trace only');
+  await expect(trace).toHaveAttribute('aria-describedby', 'trace-legend');
+  const readout = page.locator('#trace-hover');
+  await expect(readout).toContainText('first trace');
+
+  // The first operation in the toy example has unsigned bit counts 17 and 7
+  // at these two input values. The readout follows the regenerated first trace.
+  await trace.press('Home');
+  await expect(readout).toContainText('Hamming-weight signal 1.700');
+  await page.locator('#ct-slider').fill('604');
+  await expect(page.locator('#cpa-results')).toContainText('No current correlation result');
+  await page.getByRole('button', { name: 'Generate Traces' }).click();
+  await expect(readout).toContainText('first trace');
+  await trace.press('Home');
+  await expect(readout).toContainText('Hamming-weight signal 0.700');
+
+  const { violations } = await new AxeBuilder({ page }).include('#trace-canvas').include('#trace-legend')
+    .include('.why-strip:has(#cpa-growth-canvas)')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });
