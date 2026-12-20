@@ -82,8 +82,8 @@ app.innerHTML = `
       <div class="lp-body">
         <div class="lp-prose">
           <p>
-            Quantum computers already exist. Q-Day would require one powerful and reliable enough
-            to break deployed public-key systems such as RSA. ML-KEM and ML-DSA run on ordinary
+            Quantum computers already exist. Even a fault-tolerant machine can be too small or slow
+            for Q-Day, when a quantum computer could break a system like RSA at real key sizes. ML-KEM and ML-DSA run on ordinary
             computers and aim to stay secure even then.
           </p>
           <p>
