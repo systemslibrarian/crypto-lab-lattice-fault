@@ -82,6 +82,11 @@ app.innerHTML = `
       <div class="lp-body">
         <div class="lp-prose">
           <p>
+            Quantum computers already exist. Q-Day would require one powerful and reliable enough
+            to break deployed public-key systems such as RSA. ML-KEM and ML-DSA run on ordinary
+            computers and aim to stay secure even then.
+          </p>
+          <p>
             A <strong>lattice</strong> is a grid of points you get by adding integer multiples of fixed
             basis vectors. A negative multiple is a step in the opposite direction. ML-KEM combines
             short secret polynomials with a public matrix and adds
