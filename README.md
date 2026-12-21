@@ -133,3 +133,15 @@ The shared lattice explainer also described the NTT as 256 evaluation points for
 The diagram works a public example of [FIPS 203 §4.3.1, Algorithms 11–12](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=36). The first factor is `X² − 17`, so `(1 + 2X)(3 + 4X)` reduces to `139 + 10X` modulo that factor and 3329. The same multiplication rule applies independently to each of the 128 pairs, using its own factor.
 
 `tests/ui.test.ts` gates the prose and diagram against the mounted DOM.
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **ML-KEM specification.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). The defining KEM algorithm and encoding standard.
+- **ML-DSA specification.** National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. [doi:10.6028/NIST.FIPS.204](https://doi.org/10.6028/NIST.FIPS.204). The defining signature algorithm and encoding standard.
+- **SHA-3 and SHAKE component functions.** National Institute of Standards and Technology (US). SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions. FIPS 202, 2015. [doi:10.6028/NIST.FIPS.202](https://doi.org/10.6028/NIST.FIPS.202). The hash and extendable-output function standard used by these constructions.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
