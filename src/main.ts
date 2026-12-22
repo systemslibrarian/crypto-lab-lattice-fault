@@ -21,6 +21,7 @@ import {
   simulatePowerTrace,
 } from './ntt';
 import { randomIntInclusive } from './random';
+import { mountLatticeFaultChallenge } from './student-challenge';
 import { runClusterExperiment, type ClusterExperiment } from './timing';
 import type { TimingWorkerRequest } from './timing.worker';
 
@@ -50,6 +51,7 @@ app.innerHTML = `
       </aside>
       <button id="theme-toggle" class="theme-toggle" style="position: absolute; top: 0; right: 0" aria-label="Switch to light mode">🌙</button>
     </header>
+    <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
 
     <section class="sim-warning" role="note">
       ⚠ SIMULATED — the browser models device behavior in software. Measuring power or injecting a
@@ -71,6 +73,7 @@ app.innerHTML = `
         <li><a href="#attack-3"><span class="toc-num">3</span> <span class="toc-label">Timing (KyberSlash)</span> <span class="toc-what">a secret-dependent division runs for a different number of cycles</span></a></li>
         <li><a href="#attack-4"><span class="toc-num">4</span> <span class="toc-label">Loop-abort fault</span> <span class="toc-what">an early stop can leave a zero suffix in the modeled mask</span></a></li>
       </ol>
+      <p class="toc-challenge"><a href="#challenge"><span class="toc-label">Challenge</span> <span class="toc-what">write the loop-abort attack yourself in Python</span></a></p>
     </nav>
 
     <details class="lattice-primer panel" id="lattice-primer" open>
@@ -1924,7 +1927,35 @@ runLoopAbortButton.addEventListener('click', () => {
   });
 });
 
-void generateTraces();
+const firstTraces = generateTraces();
 clearPlot(timingCanvas);
 renderRejectionLogs();
 refreshAbortViews();
+
+// ---------------------------------------------------------------------------
+// The Challenge, below every exhibit
+// ---------------------------------------------------------------------------
+
+/**
+ * Attack 1 draws its butterfly cards only after the first traces exist, and that makes the page
+ * taller. The panel is mounted after that, so a link to #challenge scrolls to its final place.
+ */
+function mountChallenge(): void {
+  const challenge = document.getElementById('challenge');
+  if (!challenge) return;
+  mountLatticeFaultChallenge(challenge);
+
+  // Earlier Challenge links in the Crypto Lab catalog used two other names.
+  const openChallengeLink = (): void => {
+    if (location.hash === '#student-adversary' || location.hash === '#attack-challenge') {
+      history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+    } else if (location.hash !== '#challenge') {
+      return;
+    }
+    challenge.scrollIntoView({ block: 'start' });
+  };
+  openChallengeLink();
+  window.addEventListener('hashchange', openChallengeLink);
+}
+
+void firstTraces.finally(mountChallenge);

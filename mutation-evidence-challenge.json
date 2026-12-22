@@ -1,0 +1,334 @@
+{
+  "recordedAt": "2026-12-22T12:33:55.446Z",
+  "testFile": "tests/loop-abort-challenge.test.ts",
+  "sourceSha256": "5c9186ce2af25b9023d687f42fbfa9968b606932cb2904ae8c57ccc065f95a22",
+  "baselineArtifactSha256": "00bd93943d9371338bafef473730fb209891514c3d3335c2d250d5cd30361032",
+  "restoredArtifactSha256": "00bd93943d9371338bafef473730fb209891514c3d3335c2d250d5cd30361032",
+  "mutations": [
+    {
+      "name": "a coefficient outside −2 to 2 still counts",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "01d3c7322f3dc831bc9989ff48f5da3402262407dd1c9cd483d7bf64793efdf6",
+      "failedTest": "needs every coefficient in range and every coefficient right modulo q, each on its own"
+    },
+    {
+      "name": "the range is one wider",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "565982b9a8949b4deb3b7f7ca6b6ff0b43585c28bdfd5d685fe7c4adbd68fd03",
+      "failedTest": "needs every coefficient in range and every coefficient right modulo q, each on its own"
+    },
+    {
+      "name": "a few wrong coefficients are forgiven",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "abfac416d5e3586dd4e1869c02f39768e39645715f04983992082a00f08a81f9",
+      "failedTest": "needs every coefficient in range and every coefficient right modulo q, each on its own"
+    },
+    {
+      "name": "values are compared without reducing modulo q",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "9a7615978760f646eacdb878799c0a680ac0fc9df1039a6b06eec82f8e629b4d",
+      "failedTest": "needs every coefficient in range and every coefficient right modulo q, each on its own"
+    },
+    {
+      "name": "the range is dropped from the win",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "9b84ecb0acf17c05f92dcaa7d582df2cfc38aa234011328112f99715a2e74f70",
+      "failedTest": "needs every coefficient in range and every coefficient right modulo q, each on its own"
+    },
+    {
+      "name": "the comparison is dropped from the win",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "3075aef5335b670a4eebe57825012a637d127d9d23cc06791e621fb3a2079749",
+      "failedTest": "needs every coefficient in range and every coefficient right modulo q, each on its own"
+    },
+    {
+      "name": "a wrong answer outside the range is explained as only wrong",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "a654cae9c7d3fe185eff99e6e6581ade7b6f76b9d2cdb6d96c7478e5bcd4427e",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the explanation names the wrong position",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "6f6a703b891473593d8dd7aef7cd5cbf74159049f4ba1fde3563f251f5e07472",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "every wrong number gets the advice to subtract q",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "4edee84d22007f5da9fa45fb5ca976e3a4329adba569a9bf4625bb2a935f4fa3",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the advice to subtract q is missing",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "7586a9f24153e837f1becb0b31cffa1bfbfb2d9d9502b7cc5f08ade34ca415e9",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "a wrong answer does not say how many coefficients are right",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "405fe18efa8afb6204c28a3d4138bb77d040daae1dc606a4a9d9c21e8f8d35fc",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "a wrong answer names a wrong position",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "4d8cd24dd8f98e85b45cc019a148fc076e101ff873f16685d5ea62b81683940f",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "info() discloses the secret",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "617985316b6e9e40da354221fe432e75cb98c10b1f92560b96dc723a8e923ef7",
+      "failedTest": "pins the budget, the helper limit and the public facts that info() discloses"
+    },
+    {
+      "name": "info() gives the wrong z bound",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "a35c889b193f65e03b8d6615f5879bfbc6b240c47ce65a65ed4b618b78c9a801",
+      "failedTest": "pins the budget, the helper limit and the public facts that info() discloses"
+    },
+    {
+      "name": "info() gives the wrong q",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "9caa128a1d53ed46eec547b642eb061846dd52990ac8106c7aaf982f952b0e43",
+      "failedTest": "pins the budget, the helper limit and the public facts that info() discloses"
+    },
+    {
+      "name": "info() gives the wrong n",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "c37947cf4a0f573a2a302ae813440840fe8a087232e19e91855b867bcda81148",
+      "failedTest": "pins the budget, the helper limit and the public facts that info() discloses"
+    },
+    {
+      "name": "info() gives the wrong η",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "5b82a57666b038531cf4e41b8ab91e8b91806a7b2f487d1ff950db1273a0d8b1",
+      "failedTest": "pins the budget, the helper limit and the public facts that info() discloses"
+    },
+    {
+      "name": "info() gives the wrong γ₁",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "88b3f9c7337ac91cc48263100589e9716467d623a7588a3fc0bef73dac044c10",
+      "failedTest": "pins the budget, the helper limit and the public facts that info() discloses"
+    },
+    {
+      "name": "info() gives the wrong β",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "a7d0974b4642932c707484226f160d05241212f2d8da2238b44d11b67e6d4723",
+      "failedTest": "pins the budget, the helper limit and the public facts that info() discloses"
+    },
+    {
+      "name": "info() gives the wrong number of signatures",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "fe2358ab1d18c692da40a4c3d80d0a7508bad4ab1a28552296c6937445759a58",
+      "failedTest": "pins the budget, the helper limit and the public facts that info() discloses"
+    },
+    {
+      "name": "info() gives the wrong τ",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "b71caf3fa7d6fb3f574306839c045a3e2650401117b0508c558cf9f26052017b",
+      "failedTest": "pins the budget, the helper limit and the public facts that info() discloses"
+    },
+    {
+      "name": "more signatures than the page says",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "9fae87164157079d8ed2e8fec6672209d45fb2f6b151ff26a7bd9ecd7d4664dc",
+      "failedTest": "pins the budget, the helper limit and the public facts that info() discloses"
+    },
+    {
+      "name": "more helper calls than the page says",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "e5e3dd352a180d3f60826635700b8af7a384d948c594b4d1e593ea7cd4b5ca30",
+      "failedTest": "pins the budget, the helper limit and the public facts that info() discloses"
+    },
+    {
+      "name": "the signature budget is not enforced",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "d19f9359624a9d237aa8e914efdd57df64045f1eeb954bdd2ba6ee665b083a75",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "signatures are free",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "778b4feda0226ae540d5ec589046dc5a56280c2986f4366a0470ef91bced175e",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "the helper limit is not enforced",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "6f60347252e5b48e2f1e1088cce1b23f55acb7f16832f403e3cb6ff0710cded3",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "bytes are read as numbers",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "3580474119f353c2acc461c838e7238fb6458d7eb8650178b4296b9a9130924b",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "an answer that is not a list is not named",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "b5a92c64cb0f0325ab60398abe2dbd08e87b09ec48aed6d12b6bec5a7819ff4b",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "an answer may hold items that are not whole numbers",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "ea91c49ba639d12017555ad4537022db2716dcc9e85880be715666a5c7069839",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "ring_mul ignores a third polynomial",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "6635166447468f1dfe69dd52dca15c18cf9db01f59cfa1ab0318cffbe40b8a88",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "a list of any length is accepted",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "c3e6ef49b335db3f878af616a2429cd7f7caa89ee37c88f9fe2ceb4976d43a9f",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "fractions and huge numbers count as whole",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "57c8fd8866dd23c6c374317015bf52a77c7a9e7850429569e932909a5489930b",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "the fault may stop the loop before it writes anything",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "152e0bc429daccd4c67d06dbde6d0fc94623f4e88c98933559405e06412fa7c5",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "the fault may stop the loop after the end",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "bad07daa4addb1d0d50f7d85fdf6c12b4f9d1433f8068cd720237a6833aa4bdb",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "info() accepts an argument",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "8809ddba1abd9b5a07f2669a3f06b54eb9eecf6c5337f1f748aa949c486ed28d",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "a short polynomial is accepted",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "b9eaf044a667a4fa1d4053b62a7503fee3bddbf42546495031221056172d054f",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "polynomial items need not be whole",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "d2d8965afe4367803273dc271d0fdee63f0009c9c3444fc0930d2e8cc3c2255f",
+      "failedTest": "stops the game on a wrong answer, a wrong argument or too many calls"
+    },
+    {
+      "name": "the fault is not applied",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "43c95d4a70385c14848f32a491c34e3a08cb614a80870eb941aeb7381a3f3c8f",
+      "failedTest": "signs with the lab code exactly as the fixture computed with dilithium-py"
+    },
+    {
+      "name": "z is built from c·s₁ modulo q without centring",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "265b0cd2452722b6c86c5a12beb3ee6aafe72666091d50e872089360d79b21e6",
+      "failedTest": "signs with the lab code exactly as the fixture computed with dilithium-py"
+    },
+    {
+      "name": "the seed of y is fixed",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "0808672b0629c442c9bd006f8b0deb924688a0e690a019b88f0e06657fd73d8d",
+      "failedTest": "signs with the lab code exactly as the fixture computed with dilithium-py"
+    },
+    {
+      "name": "the z bound is not checked",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "3e50821ec71a7feaf0cf589b2b6d7b88d2fa20584a850d7d2da7bbc19aa3ab41",
+      "failedTest": "throws away a signature whose z is too large and signs again with the next κ"
+    },
+    {
+      "name": "the z bound is γ₁",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "0c3aa88aa4288d75299024a50e397e52ea7c87edc2787da6e68d35ed51b35c12",
+      "failedTest": "throws away a signature whose z is too large and signs again with the next κ"
+    },
+    {
+      "name": "the signer tries again without end",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "969ff6505649181c8709a36ec5dc07dba2a4f183926866109008eec885c147c8",
+      "failedTest": "throws away a signature whose z is too large and signs again with the next κ"
+    },
+    {
+      "name": "sign() ignores the m of the program",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "9379043359d801f5c847bf30870b99d36bb02f1001aabd1f1f646f377d5df44c",
+      "failedTest": "is won by the solution logic in fresh games and lost by the control without a fault"
+    },
+    {
+      "name": "κ does not grow by ℓ",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "64faf1f9cd39e96874ba9af5516511c5fbd0ca36b5d61fb7ff01e9b4c2eb89be",
+      "failedTest": "throws away a signature whose z is too large and signs again with the next κ"
+    },
+    {
+      "name": "every signature has the same challenge",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "62509d75a4503c437d7af1bbc43b6f4ecf659d269cc0c30f3e2db252c12497b0",
+      "failedTest": "draws a new secret for every game and new randomness for every signature"
+    },
+    {
+      "name": "every game has the same secret",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "627078530d915f1a949a3278890bc3d8ffbaa33e31bf195d067e4bebc72b0a28",
+      "failedTest": "draws a new secret for every game and new randomness for every signature"
+    },
+    {
+      "name": "the secret is biased",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "b957d95faa961ea0df9e09c636a85c99d678dbfbe3fd61126c60ae4efe61cc95",
+      "failedTest": "draws a new secret for every game and new randomness for every signature"
+    },
+    {
+      "name": "ring_mul squares its first polynomial",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "02c2cbea81d0c197416a4b391565664ad32d7532e032cf658df5ab044a69e70a",
+      "failedTest": "computes the ring product and inverse that the fixture found by elimination"
+    },
+    {
+      "name": "large inputs are not reduced modulo q",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "96cabd3ee4eecc02eaa2279d4be7d6335a5e5d53e7dc02100e681461890bb106",
+      "failedTest": "computes the ring product and inverse that the fixture found by elimination"
+    },
+    {
+      "name": "a missing inverse is reported as zeros",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "4b77e914a949bd11a23f3ebeed3fdd00f9fe7f07830bc3173126efbfe5322a63",
+      "failedTest": "computes the ring product and inverse that the fixture found by elimination"
+    },
+    {
+      "name": "the record forgets the abort points",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "b1e617b0c5562181f4d36e2492294282a7369e1a0adef9f7be21c156543c40a5",
+      "failedTest": "records the abort points and the comparison after the game"
+    },
+    {
+      "name": "the record says that every number was in range",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "982eba31b7a13a5f3890f0e12a7848d7700783c9b346e9408e8654efcaeafd9e",
+      "failedTest": "records the abort points and the comparison after the game"
+    },
+    {
+      "name": "the record gives a wrong number of right coefficients",
+      "file": "src/challenge/loop-abort.ts",
+      "artifactSha256": "d29384ff2479c870467d7040078f90a89c948789af69d92c7139eac3251c4b1f",
+      "failedTest": "records the abort points and the comparison after the game"
+    }
+  ],
+  "allKilled": true
+}

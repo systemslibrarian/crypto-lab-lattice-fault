@@ -4,6 +4,8 @@
 
 This browser demo explains implementation attacks against ML-KEM and ML-DSA, the post-quantum asymmetric primitives used for key encapsulation and digital signatures. It shows how power leakage, timing variation, rejection-sampling faults, and a loop-abort fault on nonce generation can expose secret-dependent behavior on hardware even when the underlying math remains secure. It opens with a collapsible **"Zero to lattice in 60 seconds"** on-ramp (what a lattice is, why the secret lives in a polynomial coefficient, and how the NTT breaks multiplication into 128 quadratic products for ML-KEM and 256 scalar products for ML-DSA) plus a 30-second "simplest possible leak" warm-up, so a newcomer has a mental model of the object under attack before the math starts. Each exhibit then opens with a plain-language primer for the load-bearing terms (NTT, butterfly, Hamming weight, side-channel) and an "attacker story", and the four attacks are laid out as an ordered tour (power → fault → timing → loop-abort fault) with progressive disclosure so complexity layers instead of dumping. In Attack 1 the power trace is drawn with the noise-free Hamming-weight signal overlaid, and hovering a sample lights up the exact butterfly card whose Hamming weight produced it. The overlay shows how the simulator builds its synthetic signal from the Hamming weight of each toy intermediate’s unsigned magnitude. It provides no hardware measurement of how power varies with those values. The demo is simulated and educational, and it does not claim a mathematical break of either standard.
 
+After the four attacks, a **Challenge** panel lets students write the loop-abort attack themselves in Python: the program chooses where the fault stops ExpandMask, receives the faulty signature, and must return the secret polynomial s₁. The page measures how many fresh games the program wins.
+
 ## When to Use It
 
 - Teaching post-quantum implementation risk. It connects concrete ML-KEM and ML-DSA operations to the side-channel and fault surfaces engineers must still defend.
@@ -67,6 +69,66 @@ npm install
 npm run dev
 ```
 
+## Challenge: Recover s₁ After a Loop-Abort Fault
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-lattice-fault/#challenge) lets
+students write and run Python in the page. It has one exercise, at advanced level, built on the
+model of Attack 4: one ML-DSA-44 polynomial, z = y + c·s₁ in the ring modulo q = 8,380,417 and
+x²⁵⁶ + 1.
+
+| The program calls | It receives |
+| --- | --- |
+| `oracle.sign(m)`, m from 1 to 256, up to 8 times per game | `{"c": ..., "z": ...}`: a signature made while a fault stops ExpandMask after m coefficients |
+| `oracle.ring_inverse(a)` and `oracle.ring_mul(a, b)`, free | the inverse and the product in the ring, computed by this lab's own NTT code |
+| `oracle.info()`, free | the public parameters: `q`, `n`, `eta`, `tau`, `gamma1`, `beta`, `z_bound` and `signatures` |
+
+`recover(oracle)` must return s₁ as a list of 256 whole numbers from −2 to 2. Every game draws a
+new s₁, and every signature a new mask and a new challenge. Like a real signer, the device throws
+z away and signs again when a coefficient of z has absolute value 130,994 (γ₁ − β) or more. A game
+is won only when both of these are true:
+
+1. Every returned number is from −2 to 2.
+2. Every returned number equals the coefficient of s₁ at the same position, modulo q.
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval.
+The worked solution asks for a fault at m = 1, so y has one unknown number y₀. It multiplies z by
+c⁻¹ and tries the five values of s₁ at one position, which gives five candidates for y₀; only the
+right one makes every coefficient small. It wins every game. The starter (m = 256 and 256 zeros)
+wins none, and neither does the same solution with m = 256, because then y has 256 unknown numbers.
+A program that guesses wins with probability 5⁻²⁵⁶. An exception, a wrong return type, a broken
+limit or a timeout stops the run as an error and is never counted as a win. The result is about
+this lab's one-polynomial model with a fault made in software, not about a real ML-DSA device.
+
+The signer uses the same ExpandMask, SampleInBall and ring code as Attack 4, in `src/loopabort.ts`.
+The rules of the game are in `src/challenge/loop-abort.ts`. Python runs in the browser with Pyodide,
+which is served from this site and is loaded only after the first run.
+
+**Python kit.** The panel links to `lattice-fault-python-kit.zip`, which plays the same game on
+your own computer. It needs Python 3.10 or newer and nothing else. Its source is in
+[`python/`](python/), with its own [README](python/README.md).
+
+## Build & Verify
+
+```bash
+npm test                          # Python kit tests, then the unit tests
+npm run build                     # type check and production build
+npm run test:a11y                 # browser, claims and accessibility tests on that build
+npm run test:challenge-mutations  # proves that the Challenge tests notice a broken rule
+```
+
+- **83 unit tests**, 10 of them for the Challenge.
+- **13 tests for the Python kit**, which has its own separate Python version of the signer and
+  the ring arithmetic.
+- **40 browser tests**. They run real Python in the page, and the accessibility gate checks
+  the panel after a finished run and after an error.
+- **54 deliberate mistakes** in the rules of the Challenge, applied one at a time. Each one
+  changes the production build and makes a named test fail. The measured hashes are in
+  `mutation-evidence-challenge.json`.
+
+`python/fixtures/loop-abort.json` holds the signatures, the ring inverse and the products that the
+page and the kit must both reproduce. They were computed with dilithium-py 1.5.1, a published
+FIPS 204 implementation, and with exact schoolbook arithmetic, not with this lab's code.
+
 ## Related Demos
 
 - [crypto-lab-kyberslash](https://systemslibrarian.github.io/crypto-lab-kyberslash/) — background for Exhibit 3, which compares modeled divide-step counts for two planted dividend classes.
@@ -90,6 +152,7 @@ implementation-risk mechanisms from the papers.
 | 2 — Rejection-sampling fault | Azevedo-Oliveira, Calle Viera, Cogliati & Goubin, *Finding a polytope: A practical fault attack against Dilithium*, 2025 — [ePrint 2025/195](https://eprint.iacr.org/2025/195) |
 | 3 — KyberSlash timing | Bernstein et al., *KyberSlash: Exploiting secret-dependent division timings in Kyber implementations*, TCHES 2025, pp. 209–234 — [journal DOI](https://doi.org/10.46586/tches.v2025.i2.209-234) |
 | 4 — Loop-abort fault on the nonce | Espitau, Fouque, Gérard & Tibouchi, *Loop-Abort Faults on Lattice-Based Fiat–Shamir and Hash-and-Sign Signatures*, SAC 2016 — [ePrint 2016/449](https://eprint.iacr.org/2016/449) |
+| Challenge — write the loop-abort attack in Python | the fault from the same paper, on one ML-DSA-44 polynomial in this lab's signing model. The worked solution stops the loop after one coefficient and tries five guesses, so it needs no lattice reduction — [doi:10.1007/978-3-319-69453-5_8](https://doi.org/10.1007/978-3-319-69453-5_8) |
 
 The numbers shown in-browser (recovered keys, recovery rates, timing gaps) are produced by the actual
 simulation code, which is exercised by the test suite in `tests/` on every CI run. The browser suite in
@@ -99,7 +162,7 @@ z-values against the FIPS 204 bound, the recovery rate against its own coefficie
 loop-abort recovery against the planted key — so a verdict that stops matching its own evidence fails CI.
 
 ```bash
-npm test          # run the test suite (Vitest): simulation logic + UI integration
+npm test          # the Python kit tests, then the Vitest suite: simulation logic + UI integration
 npm run build     # type-check (tsc) + production build
 npm run test:a11y # browser gate (Playwright): on-screen claims + WCAG A/AA scan
 ```

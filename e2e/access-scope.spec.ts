@@ -307,7 +307,8 @@ test('the tour distinguishes observation from faults and ends with a summary', a
   const tour = page.getByRole('navigation', { name: 'Tour of the four attacks' });
   await expect(tour).toContainText('power and timing examples observe side channels');
   await expect(tour).toContainText('fault examples change the computation');
-  await expect(tour.getByRole('link')).toHaveCount(4);
+  await expect(tour.locator('.toc-list').getByRole('link')).toHaveCount(4);
+  await expect(tour.getByRole('link').last()).toHaveAttribute('href', '#challenge');
   await expect(tour.getByRole('link', { name: /a skipped bound check can expose information about the modeled secret/ }))
     .toHaveAttribute('href', '#attack-2');
   await expect(tour.getByRole('link', { name: /an early stop can leave a zero suffix in the modeled mask/ }))

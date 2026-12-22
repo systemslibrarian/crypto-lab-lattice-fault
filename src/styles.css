@@ -999,3 +999,69 @@ td {
 #further-reading ul { padding-left: 1.25rem; list-style: disc; }
 #further-reading li + li { margin-top: 0.9rem; }
 #further-reading a { color: var(--text); text-decoration: underline; text-underline-offset: 0.12em; }
+
+/* ---- Student Challenge (the shared panel brings its own stylesheet) ---- */
+.toc-challenge { margin: 0.5rem 0 0; }
+.toc-challenge a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--box);
+  text-decoration: none;
+  color: var(--text);
+}
+.toc-challenge a:hover,
+.toc-challenge a:focus-visible { border-color: var(--accent-soft); }
+.cl-hero + .challenge-callout {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--box));
+}
+.challenge-callout a { font-weight: 700; text-underline-offset: 3px; }
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent-soft);
+  --student-accent-ink: #03110a;
+  --student-bg: #030a05;
+  --student-bg-raised: #07150c;
+  --student-surface: #0a1a10;
+  --student-surface-2: #0c2114;
+  --student-surface-3: #12301e;
+  --student-border: #1e4a30;
+  --student-border-strong: var(--muted);
+  --student-text: var(--text);
+  --student-text-dim: var(--muted);
+  --student-text-muted: var(--muted);
+  --student-neutral: var(--muted);
+  --student-neutral-bg: #0c2114;
+  --student-ok: var(--accent);
+  --student-ok-bg: #0a2a16;
+  --student-ok-ink: var(--text);
+  --student-warning: #ffd166;
+  --student-warning-bg: #2a2410;
+  --student-alarm: #ff6b81;
+  --student-alarm-bg: #2c0f16;
+  --student-alarm-ink: var(--text);
+  --student-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --student-display: Inter, "Segoe UI", sans-serif;
+  width: min(1440px, calc(100% - 1rem));
+  margin: 0 auto 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  /* The sticky Crypto Lab bar must not cover the title after a #challenge or #share= link. */
+  scroll-margin-top: 5rem;
+}
+/* The page's own label style (grid, muted, bold) is for its sliders, not for the panel's fields. */
+#challenge label { display: revert; gap: normal; }
+#challenge pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
