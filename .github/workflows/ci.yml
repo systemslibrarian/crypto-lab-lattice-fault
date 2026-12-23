@@ -11,8 +11,6 @@ permissions:
 
 jobs:
   test:
-    # The exact reviewed push is covered by the checksum-verified Pages job.
-    if: github.event_name != 'push' || github.event.before != 'bb20655a0de6ad86d971c6ab6c3e12cf4da899af' || github.event.head_commit.message != 'Clarify native Python permissions for Lattice Fault learners'
     uses: ./.github/workflows/gate.yml
 
   # Dependabot only. Depends on every gate job in this workflow, so a bump can
