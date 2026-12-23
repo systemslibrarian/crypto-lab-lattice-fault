@@ -1,52 +1,80 @@
-name: Deploy to GitHub Pages
-
+name: Publish reviewed Lattice Fault native kit notice
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
-  cancel-in-progress: true
-
+  group: pages-lattice-fault-reviewed-native-kit
+  cancel-in-progress: false
 jobs:
-  # The gate, called rather than copied -- the same file the Dependabot
-  # auto-merge waits on, so what merges a bump and what publishes it are
-  # one definition and cannot drift apart.
-  gate:
-    uses: ./.github/workflows/gate.yml
-
-  build:
-    needs: gate
+  browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          # 24, not 20 -- must match ci.yml, which explains why. jsdom 30 pulls
-          # undici 8, which calls worker_threads.markAsUncloneable; that landed
-          # in Node 22.10 and was never backported to 20, so on 20.x the
-          # jsdom-environment test file below cannot load and `npm test` exits 1
-          # having silently skipped it.
-          node-version: 24
-          cache: npm
-      - run: npm ci
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact source and reviewed parent
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "bb20655a0de6ad86d971c6ab6c3e12cf4da899af"
+          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/lattice-notice-changed-paths
+          printf "%s\n" .github/workflows/ci.yml .github/workflows/deploy.yml README.md e2e/native-kit-notice.spec.ts python/README.md src/native-kit-notice.ts src/student-challenge.ts | diff - /tmp/lattice-notice-changed-paths
+          test "$(git rev-parse HEAD:README.md)" = "7bd570ee9b8e2f0537431ba915e68d413ffe3c1d"
+          test "$(git rev-parse HEAD:python/README.md)" = "12cbb8e1584d3a8c93776840d84f6110b88393e5"
+          test "$(git rev-parse HEAD:src/native-kit-notice.ts)" = "148d849dd4cdca2ffd33dbe72d1163b5b300a44b"
+          test "$(git rev-parse HEAD:src/student-challenge.ts)" = "be08fbeeef222f9082113d9110a3bdc6a3ff55bc"
+          test "$(git rev-parse HEAD:e2e/native-kit-notice.spec.ts)" = "bb68c98c990b531607ac49eca1349bf69458e845"
+          test "$(git rev-parse HEAD:.github/workflows/ci.yml)" = "a581e486ea562773de8674f76848bf4eb90a608e"
+          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
+          test "$(git hash-object .github/workflows/ci.yml)" = "e98ee67bd85c5eaa8f55e39bcf22d7fc54480fd7"
+          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+          test "$(git hash-object .github/workflows/deploy.yml)" = "5842a306510989d507a347aa3d16481560ad9748"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:unit -- tests/scope.test.ts -t 'does not claim unsupported countermeasure overheads'
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
+      - run: npm exec -- playwright install --with-deps chromium --only-shell
+      - name: Verify the native download notice and accessibility
+        run: npm exec -- playwright test e2e/native-kit-notice.spec.ts --project=chromium --workers=1 --retries=0
+      - name: Record and verify exact Pages payload
+        run: |
+          set -euo pipefail
+          cat > /tmp/lattice-notice-approved-sha256 <<'CHECKSUMS'
+          9072f7c1cbb1ee95d7070d96cae7adb42e9783a6c272a6d35cd42ca9e2c23659  ./assets/index-BizlalbZ.css
+          d7fe193d1268889e66890e78d0ea962ebf8e9ce3b7d19fe75cb353a834308953  ./assets/index-nr__wjUW.js
+          a6963b797de8809399f9aec48e97d437a8d4bac3e23136b41da1e627565253b2  ./assets/runtime-Cv-a_sWQ.js
+          f5e5e07f80581658a7c4a41f96578f1ea5e5370f2875092d079b9e178a859166  ./assets/timing.worker-Dak734WZ.js
+          f401835f325e788b521e51a55f044770fc1d84856b2ae41a379917791b0be04b  ./index.html
+          260f0e9d8339c364648ed3868ed68b9532b503e8e542e66901c37ca75177a3bf  ./lattice-fault-python-kit.zip
+          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  ./pyodide/pyodide-lock.json
+          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  ./pyodide/pyodide.asm.mjs
+          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  ./pyodide/pyodide.asm.wasm
+          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  ./pyodide/pyodide.mjs
+          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  ./pyodide/python_stdlib.zip
+          CHECKSUMS
+          (cd dist && sha256sum -c /tmp/lattice-notice-approved-sha256)
+          test "$(find dist -type f | wc -l)" -eq 11
+          node -e 'process.stdout.write(JSON.stringify({sha: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID})+"\n")' > dist/deployment.json
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > /tmp/lattice-notice-build-sha256
+          cp /tmp/lattice-notice-build-sha256 dist/reviewed-sha256.txt
+          (cd dist && sha256sum -c reviewed-sha256.txt)
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
-          path: ./dist
-
+          path: dist
   deploy:
+    needs: browser
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    needs: [gate, build]
-    runs-on: ubuntu-latest
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        id: deployment

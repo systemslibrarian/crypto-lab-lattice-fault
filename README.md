@@ -104,7 +104,8 @@ The rules of the game are in `src/challenge/loop-abort.ts`. Python runs in the b
 which is served from this site and is loaded only after the first run.
 
 **Python kit.** The panel links to `lattice-fault-python-kit.zip`, which plays the same game on
-your own computer. It needs Python 3.10 or newer and nothing else. Its source is in
+your own computer. It needs Python 3.10 or newer and nothing else. Run only your own or trusted
+Python files. The native runner executes them with your local account’s permissions. Its source is in
 [`python/`](python/), with its own [README](python/README.md).
 
 ## Build & Verify

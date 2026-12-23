@@ -1,3 +1,4 @@
+import { addNativeKitNotice } from './native-kit-notice';
 import 'crypto-lab-hidden-bit/experiments/style.css';
 import {
   mountStudentWorkspace,
@@ -101,6 +102,7 @@ export function mountLatticeFaultChallenge(panel: HTMLElement): StudentWorkspace
     pythonKit: { href: 'lattice-fault-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'lattice-fault-challenge.json',
     onMount: (mounted) => {
+      addNativeKitNotice(mounted);
       // The shared quick reference says that recover() returns bytes. In this lab it returns a list of numbers.
       for (const item of mounted.querySelectorAll('#student-python-reference li')) {
         const text = item.textContent ?? '';
