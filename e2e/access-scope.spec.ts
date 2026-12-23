@@ -304,17 +304,19 @@ test('changing the loop-abort input retires the previous classroom result', asyn
 test('the tour distinguishes observation from faults and ends with a summary', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('./');
-  const tour = page.getByRole('navigation', { name: 'Tour of the four attacks' });
-  await expect(tour).toContainText('power and timing examples observe side channels');
-  await expect(tour).toContainText('fault examples change the computation');
-  await expect(tour.locator('.toc-list').getByRole('link')).toHaveCount(4);
+  // The tour is the exhibit strip (the shared page layout): the four attacks, the summary, then the Challenge.
+  const tour = page.getByRole('navigation', { name: 'Exhibits' });
+  const lede = page.locator('.exhibit-strip + .tour-lede');
+  await expect(lede).toContainText('power and timing examples observe side channels');
+  await expect(lede).toContainText('fault examples change the computation');
+  await expect(tour.getByRole('link')).toHaveCount(6);
   await expect(tour.getByRole('link').last()).toHaveAttribute('href', '#challenge');
-  await expect(tour.getByRole('link', { name: /a skipped bound check can expose information about the modeled secret/ }))
-    .toHaveAttribute('href', '#attack-2');
-  await expect(tour.getByRole('link', { name: /an early stop can leave a zero suffix in the modeled mask/ }))
-    .toHaveAttribute('href', '#attack-4');
+  await expect(tour.getByRole('link', { name: 'Fault injection', exact: true })).toHaveAttribute('href', '#attack-2');
+  await expect(tour.getByRole('link', { name: 'Loop-abort fault', exact: true })).toHaveAttribute('href', '#attack-4');
+  await expect(tour.getByRole('link', { name: 'Countermeasure summary', exact: true })).toHaveAttribute('href', '#attack-5');
+  await expect(tour.getByRole('link', { name: 'Challenge', exact: true })).toHaveAttribute('href', '#challenge');
   await expect(page.getByRole('heading', { name: 'Countermeasure summary' })).toBeVisible();
-  const { violations } = await new AxeBuilder({ page }).include('.toc').include('#attack-5 .exhibit-head')
+  const { violations } = await new AxeBuilder({ page }).include('.exhibit-strip').include('.tour-lede').include('#attack-5 .exhibit-head')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });

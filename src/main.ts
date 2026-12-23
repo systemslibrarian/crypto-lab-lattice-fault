@@ -31,6 +31,16 @@ if (!app) {
   throw new Error('App root not found');
 }
 
+/** The exhibits in page order, for the strip under the hero. The Challenge is last. */
+const EXHIBITS: readonly { id: string; title: string }[] = [
+  { id: 'attack-1', title: 'Power analysis' },
+  { id: 'attack-2', title: 'Fault injection' },
+  { id: 'attack-3', title: 'Timing (KyberSlash)' },
+  { id: 'attack-4', title: 'Loop-abort fault' },
+  { id: 'attack-5', title: 'Countermeasure summary' },
+  { id: 'challenge', title: 'Challenge' },
+];
+
 app.innerHTML = `
   <main class="app-shell">
     <header class="cl-hero">
@@ -53,28 +63,23 @@ app.innerHTML = `
     </header>
     <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
 
+    <nav class="exhibit-strip" aria-label="Exhibits">
+      <ol role="list">
+        ${EXHIBITS.map(({ id, title }, i) => `<li><a class="exhibit-strip-item" href="#${id}"><span class="exhibit-strip-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span> ${title}</a></li>`).join('\n        ')}
+      </ol>
+    </nav>
+    <p class="tour-lede">
+      The power and timing examples observe side channels during a computation. The two fault
+      examples change the computation. Follow the four demonstrations in order, then compare
+      their defenses in the countermeasure summary.
+    </p>
+
     <section class="sim-warning" role="note">
       ⚠ SIMULATED — the browser models device behavior in software. Measuring power or injecting a
       physical fault can require access to the device. Timing can be measured from outside the device
       when its response-time differences remain observable. Each exhibit identifies the operations
       it computes and the effects it simulates. These are attacks on implementations.
     </section>
-
-    <nav class="toc panel" aria-label="Tour of the four attacks">
-      <h2 class="toc-title">Start here — four implementation attacks, in order</h2>
-      <p class="toc-lede">
-        The power and timing examples observe side channels during a computation. The two fault
-        examples change the computation. Follow the four demonstrations in order, then compare
-        their defenses in the countermeasure summary.
-      </p>
-      <ol class="toc-list">
-        <li><a href="#attack-1"><span class="toc-num">1</span> <span class="toc-label">Power analysis</span> <span class="toc-what">read the chip's power draw during the NTT multiply</span></a></li>
-        <li><a href="#attack-2"><span class="toc-num">2</span> <span class="toc-label">Fault injection</span> <span class="toc-what">a skipped bound check can expose information about the modeled secret</span></a></li>
-        <li><a href="#attack-3"><span class="toc-num">3</span> <span class="toc-label">Timing (KyberSlash)</span> <span class="toc-what">a secret-dependent division runs for a different number of cycles</span></a></li>
-        <li><a href="#attack-4"><span class="toc-num">4</span> <span class="toc-label">Loop-abort fault</span> <span class="toc-what">an early stop can leave a zero suffix in the modeled mask</span></a></li>
-      </ol>
-      <p class="toc-challenge"><a href="#challenge"><span class="toc-label">Challenge</span> <span class="toc-what">write the loop-abort attack yourself in Python</span></a></p>
-    </nav>
 
     <details class="lattice-primer panel" id="lattice-primer" open>
       <summary>
@@ -751,6 +756,43 @@ app.innerHTML = `
 
   </main>
 `;
+
+// The Challenge panel (static in index.html) is the last exhibit, so it closes <main>.
+// Further reading, Related demos and the scripture footer follow <main> in index.html.
+const challengeShell = document.getElementById('challenge');
+if (challengeShell) app.querySelector('main')?.append(challengeShell);
+
+/**
+ * Underline the strip cell of the exhibit being read: the last exhibit whose top has
+ * scrolled above a line near the top of the window, or the first exhibit before that.
+ */
+function followStrip(): void {
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip a.exhibit-strip-item'));
+  const targets = EXHIBITS.map(({ id }) => document.getElementById(id));
+  let queued = false;
+  const update = (): void => {
+    queued = false;
+    const line = Math.max(100, window.innerHeight * 0.3);
+    let current = 0;
+    targets.forEach((target, i) => {
+      if (target && target.getBoundingClientRect().top <= line) current = i;
+    });
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  const queue = (): void => {
+    if (queued) return;
+    queued = true;
+    window.requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  update();
+}
+
+followStrip();
 
 type Theme = 'dark' | 'light';
 
@@ -1956,6 +1998,10 @@ function mountChallenge(): void {
   };
   openChallengeLink();
   window.addEventListener('hashchange', openChallengeLink);
+
+  // A shared link to another exhibit of the strip lands on it now that the page above has its length.
+  const exhibit = EXHIBITS.find(({ id }) => id !== 'challenge' && location.hash === `#${id}`);
+  if (exhibit) document.getElementById(exhibit.id)?.scrollIntoView({ block: 'start' });
 }
 
 void firstTraces.finally(mountChallenge);

@@ -162,12 +162,6 @@ npm run test:a11y # browser gate (Playwright): on-screen claims + WCAG A/AA scan
 
 No environment variables are required.
 
----
-
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Secret-key unpacking leakage research
 
 Linus Backlund and Elena Dubrova, *Non-profiled Single-Trace ML-DSA Secret Key Recovery by Horizontal Distribution Analysis*, [ePrint 2026/2643](https://eprint.iacr.org/2026/2643), sections 4–5 and 7–8, evaluates optimized pqm4 ML-DSA-65 on Cortex-M4. The target is unprotected secret-key unpacking, not the NTT or a nonce-unpacking fault. No profiling clone is needed, but physical power traces from a modified low-noise, 6 MHz target are required.
@@ -220,3 +214,9 @@ The page and this list share `src/reading.json`. Run `npm run reading:write` in 
 - [Broken Trust](https://systemslibrarian.github.io/crypto-lab-broken-trust/)
 
 <!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
