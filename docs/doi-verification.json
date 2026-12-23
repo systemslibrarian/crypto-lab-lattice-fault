@@ -58,6 +58,107 @@
       "officialSource": "https://csrc.nist.gov/pubs/fips/202/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.202",
       "note": null
+    },
+    {
+      "catalogId": "EP2017-0594",
+      "doi": "10.1007/978-3-319-66787-4_25",
+      "title": "Single-Trace Side-Channel Attacks on Masked Lattice-Based Encryption",
+      "authors": [
+        "Robert Primas",
+        "Peter Pessl",
+        "Stefan Mangard"
+      ],
+      "year": "2017",
+      "venue": "Cryptographic Hardware and Embedded Systems – CHES 2017",
+      "publisher": "Springer Science+Business Media",
+      "pages": "513–533",
+      "citation": "Robert Primas, Peter Pessl and Stefan Mangard. Single-Trace Side-Channel Attacks on Masked Lattice-Based Encryption. Cryptographic Hardware and Embedded Systems – CHES 2017, pp. 513–533, 2017.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-66787-4_25",
+      "checkedUtc": "2026-12-23",
+      "note": null
+    },
+    {
+      "catalogId": "CL3336",
+      "doi": "10.1007/978-3-031-91820-9_9",
+      "title": "Finding a Polytope: A Practical Fault Attack Against Dilithium",
+      "authors": [
+        "Paco Azevedo-Oliveira",
+        "Andersson Calle Viera",
+        "Benoît Cogliati",
+        "Louis Goubin"
+      ],
+      "year": "2025",
+      "venue": "Public-Key Cryptography – PKC 2025",
+      "publisher": "Springer Science+Business Media",
+      "pages": "259–283",
+      "citation": "Paco Azevedo-Oliveira, Andersson Calle Viera, Benoît Cogliati and Louis Goubin. Finding a Polytope: A Practical Fault Attack Against Dilithium. Public-Key Cryptography – PKC 2025, LNCS 15674, pp. 259–283, 2025.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-031-91820-9_9",
+      "checkedUtc": "2026-12-23",
+      "note": null
+    },
+    {
+      "catalogId": "CL174",
+      "doi": "10.46586/tches.v2025.i2.209-234",
+      "title": "KyberSlash: Exploiting secret-dependent division timings in Kyber implementations",
+      "authors": [
+        "Daniel J. Bernstein",
+        "Karthikeyan Bhargavan",
+        "Shivam Bhasin",
+        "Anupam Chattopadhyay",
+        "Tee Kiah Chia",
+        "Matthias J. Kannwischer",
+        "Franziskus Kiefer",
+        "Thales Bandiera Paiva",
+        "Prasanna Ravi",
+        "Goutam Tamvada"
+      ],
+      "year": "2025",
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems",
+      "publisher": "International Association for Cryptologic Research",
+      "pages": "209–234",
+      "citation": "Daniel J. Bernstein, Karthikeyan Bhargavan, Shivam Bhasin, Anupam Chattopadhyay, Tee Kiah Chia, Matthias J. Kannwischer, Franziskus Kiefer, Thales B. Paiva, Prasanna Ravi and Goutam Tamvada. KyberSlash: Exploiting secret-dependent division timings in Kyber implementations. IACR Transactions on Cryptographic Hardware and Embedded Systems, 2025(2), pp. 209–234, 2025.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.46586/tches.v2025.i2.209-234",
+      "checkedUtc": "2026-12-23",
+      "note": "The Master Catalog row gives 2024 (the year of ePrint 2024/1049); OpenAlex gives the journal issue, 2025(2)."
+    },
+    {
+      "catalogId": "EP2016-0449",
+      "doi": "10.1007/978-3-319-69453-5_8",
+      "title": "Loop-Abort Faults on Lattice-Based Fiat-Shamir and Hash-and-Sign Signatures",
+      "authors": [
+        "Thomas Espitau",
+        "Pierre-Alain Fouque",
+        "Benoît Gérard",
+        "Mehdi Tibouchi"
+      ],
+      "year": "2017",
+      "venue": "Selected Areas in Cryptography – SAC 2016",
+      "publisher": "Springer Science+Business Media",
+      "pages": "140–158",
+      "citation": "Thomas Espitau, Pierre-Alain Fouque, Benoît Gérard and Mehdi Tibouchi. Loop-Abort Faults on Lattice-Based Fiat–Shamir and Hash-and-Sign Signatures. Selected Areas in Cryptography – SAC 2016, pp. 140–158, 2017.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-69453-5_8",
+      "checkedUtc": "2026-12-23",
+      "note": "The Master Catalog row gives 2016, the year of the conference; OpenAlex gives 2017, the year the proceedings appeared."
+    },
+    {
+      "catalogId": "CL11812",
+      "doi": "10.46586/tches.v2023.i4.367-392",
+      "title": "Loop Aborts Strike Back: Defeating Fault Countermeasures in Lattice Signatures with ILP",
+      "authors": [
+        "Vincent Quentin Ulitzsch",
+        "Soundes Marzougui",
+        "Alexis Bagia",
+        "Mehdi Tibouchi",
+        "Jean‐Pierre Seifert"
+      ],
+      "year": "2023",
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems",
+      "publisher": "International Association for Cryptologic Research",
+      "pages": "367–392",
+      "citation": "Vincent Quentin Ulitzsch, Soundes Marzougui, Alexis Bagia, Mehdi Tibouchi and Jean-Pierre Seifert. Loop Aborts Strike Back: Defeating Fault Countermeasures in Lattice Signatures with ILP. IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023(4), pp. 367–392, 2023.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.46586/tches.v2023.i4.367-392",
+      "checkedUtc": "2026-12-23",
+      "note": "The Master Catalog lists this DOI twice (CL11812 and CL24520); the reading entry uses CL11812."
     }
   ]
 }

@@ -1,5 +1,45 @@
 [
   {
+    "label": "Single-trace power analysis of the NTT",
+    "citation": "Robert Primas, Peter Pessl and Stefan Mangard. Single-Trace Side-Channel Attacks on Masked Lattice-Based Encryption. Cryptographic Hardware and Embedded Systems – CHES 2017, pp. 513–533, 2017.",
+    "doi": "10.1007/978-3-319-66787-4_25",
+    "catalogId": "EP2017-0594",
+    "checkedUtc": "2026-12-23",
+    "note": "Attacks a masked implementation of lattice-based encryption through side-channel leakage of its number theoretic transform in a single trace; it is the real-world basis of Attack 1, whose power traces are simulated."
+  },
+  {
+    "label": "Rejection-sampling fault attack on Dilithium",
+    "citation": "Paco Azevedo-Oliveira, Andersson Calle Viera, Benoît Cogliati and Louis Goubin. Finding a Polytope: A Practical Fault Attack Against Dilithium. Public-Key Cryptography – PKC 2025, LNCS 15674, pp. 259–283, 2025.",
+    "doi": "10.1007/978-3-031-91820-9_9",
+    "catalogId": "CL3336",
+    "checkedUtc": "2026-12-23",
+    "note": "A fault attack on Dilithium, the scheme standardized as ML-DSA, that targets its rejection sampling to recover the key; it is the real-world basis of Attack 2, whose averaging over unchecked signatures is a simpler analogy rather than the paper's method."
+  },
+  {
+    "label": "KyberSlash timing attack",
+    "citation": "Daniel J. Bernstein, Karthikeyan Bhargavan, Shivam Bhasin, Anupam Chattopadhyay, Tee Kiah Chia, Matthias J. Kannwischer, Franziskus Kiefer, Thales B. Paiva, Prasanna Ravi and Goutam Tamvada. KyberSlash: Exploiting secret-dependent division timings in Kyber implementations. IACR Transactions on Cryptographic Hardware and Embedded Systems, 2025(2), pp. 209–234, 2025.",
+    "doi": "10.46586/tches.v2025.i2.209-234",
+    "catalogId": "CL174",
+    "checkedUtc": "2026-12-23",
+    "note": "Presents two timing vulnerabilities from secret-dependent divisions in Kyber implementations, the reference code among them, and recovers secret keys on a Raspberry Pi 2 and an Arm Cortex-M4; Attack 3 models these divisions as step counts."
+  },
+  {
+    "label": "Original loop-abort fault attack",
+    "citation": "Thomas Espitau, Pierre-Alain Fouque, Benoît Gérard and Mehdi Tibouchi. Loop-Abort Faults on Lattice-Based Fiat–Shamir and Hash-and-Sign Signatures. Selected Areas in Cryptography – SAC 2016, pp. 140–158, 2017.",
+    "doi": "10.1007/978-3-319-69453-5_8",
+    "catalogId": "EP2016-0449",
+    "checkedUtc": "2026-12-23",
+    "note": "Recovers the signing key of Fiat–Shamir lattice-based signatures with a fault that ends the loop sampling the mask y early, so its remaining coefficients stay zero; it is the fault of Attack 4 and of the Challenge."
+  },
+  {
+    "label": "Loop-abort attack past its countermeasures",
+    "citation": "Vincent Quentin Ulitzsch, Soundes Marzougui, Alexis Bagia, Mehdi Tibouchi and Jean-Pierre Seifert. Loop Aborts Strike Back: Defeating Fault Countermeasures in Lattice Signatures with ILP. IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023(4), pp. 367–392, 2023.",
+    "doi": "10.46586/tches.v2023.i4.367-392",
+    "catalogId": "CL11812",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows that the countermeasures proposed with the loop-abort attack, sampling y in shuffled order or making sure it is not of low degree, are insufficient, and recovers an equivalent key from 5 faulted signatures of a shuffled Dilithium reference implementation on an Arm Cortex-M4; read it with the countermeasure note of Attack 4, which says that neither check proves that nonce expansion completed."
+  },
+  {
     "label": "ML-KEM specification",
     "citation": "National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024.",
     "doi": "10.6028/NIST.FIPS.203",

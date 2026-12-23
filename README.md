@@ -130,14 +130,6 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
 page and the kit must both reproduce. They were computed with dilithium-py 1.5.1, a published
 FIPS 204 implementation, and with exact schoolbook arithmetic, not with this lab's code.
 
-## Related Demos
-
-- [crypto-lab-kyberslash](https://systemslibrarian.github.io/crypto-lab-kyberslash/) — background for Exhibit 3, which compares modeled divide-step counts for two planted dividend classes.
-- [crypto-lab-ciphertext-mirror](https://systemslibrarian.github.io/crypto-lab-ciphertext-mirror/) — ML-KEM FO-transform and decoder attack surface.
-- [crypto-lab-dilithium-reject](https://systemslibrarian.github.io/crypto-lab-dilithium-reject/) — ML-DSA rejection sampling and its timing trade-offs.
-- [crypto-lab-hqc-timing](https://systemslibrarian.github.io/crypto-lab-hqc-timing/) — a timing oracle in another post-quantum KEM.
-- [crypto-lab-broken-trust](https://systemslibrarian.github.io/crypto-lab-broken-trust/) — ML-DSA bit-leakage and subkey recovery.
-
 ## What the Exhibits Mirror
 
 The standards themselves — [FIPS 203 (ML-KEM)](https://csrc.nist.gov/pubs/fips/203/final) and
@@ -202,6 +194,13 @@ The diagram works a public example of [FIPS 203 §4.3.1, Algorithms 11–12](htt
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Single-trace power analysis of the NTT.** Robert Primas, Peter Pessl and Stefan Mangard. Single-Trace Side-Channel Attacks on Masked Lattice-Based Encryption. Cryptographic Hardware and Embedded Systems – CHES 2017, pp. 513–533, 2017. [doi:10.1007/978-3-319-66787-4_25](https://doi.org/10.1007/978-3-319-66787-4_25). Attacks a masked implementation of lattice-based encryption through side-channel leakage of its number theoretic transform in a single trace; it is the real-world basis of Attack 1, whose power traces are simulated.
+- **Rejection-sampling fault attack on Dilithium.** Paco Azevedo-Oliveira, Andersson Calle Viera, Benoît Cogliati and Louis Goubin. Finding a Polytope: A Practical Fault Attack Against Dilithium. Public-Key Cryptography – PKC 2025, LNCS 15674, pp. 259–283, 2025. [doi:10.1007/978-3-031-91820-9_9](https://doi.org/10.1007/978-3-031-91820-9_9). A fault attack on Dilithium, the scheme standardized as ML-DSA, that targets its rejection sampling to recover the key; it is the real-world basis of Attack 2, whose averaging over unchecked signatures is a simpler analogy rather than the paper's method.
+- **KyberSlash timing attack.** Daniel J. Bernstein, Karthikeyan Bhargavan, Shivam Bhasin, Anupam Chattopadhyay, Tee Kiah Chia, Matthias J. Kannwischer, Franziskus Kiefer, Thales B. Paiva, Prasanna Ravi and Goutam Tamvada. KyberSlash: Exploiting secret-dependent division timings in Kyber implementations. IACR Transactions on Cryptographic Hardware and Embedded Systems, 2025(2), pp. 209–234, 2025. [doi:10.46586/tches.v2025.i2.209-234](https://doi.org/10.46586/tches.v2025.i2.209-234). Presents two timing vulnerabilities from secret-dependent divisions in Kyber implementations, the reference code among them, and recovers secret keys on a Raspberry Pi 2 and an Arm Cortex-M4; Attack 3 models these divisions as step counts.
+- **Original loop-abort fault attack.** Thomas Espitau, Pierre-Alain Fouque, Benoît Gérard and Mehdi Tibouchi. Loop-Abort Faults on Lattice-Based Fiat–Shamir and Hash-and-Sign Signatures. Selected Areas in Cryptography – SAC 2016, pp. 140–158, 2017. [doi:10.1007/978-3-319-69453-5_8](https://doi.org/10.1007/978-3-319-69453-5_8). Recovers the signing key of Fiat–Shamir lattice-based signatures with a fault that ends the loop sampling the mask y early, so its remaining coefficients stay zero; it is the fault of Attack 4 and of the Challenge.
+- **Loop-abort attack past its countermeasures.** Vincent Quentin Ulitzsch, Soundes Marzougui, Alexis Bagia, Mehdi Tibouchi and Jean-Pierre Seifert. Loop Aborts Strike Back: Defeating Fault Countermeasures in Lattice Signatures with ILP. IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023(4), pp. 367–392, 2023. [doi:10.46586/tches.v2023.i4.367-392](https://doi.org/10.46586/tches.v2023.i4.367-392). Shows that the countermeasures proposed with the loop-abort attack, sampling y in shuffled order or making sure it is not of low degree, are insufficient, and recovers an equivalent key from 5 faulted signatures of a shuffled Dilithium reference implementation on an Arm Cortex-M4; read it with the countermeasure note of Attack 4, which says that neither check proves that nonce expansion completed.
 - **ML-KEM specification.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). The defining KEM algorithm and encoding standard.
 - **ML-DSA specification.** National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. [doi:10.6028/NIST.FIPS.204](https://doi.org/10.6028/NIST.FIPS.204). The defining signature algorithm and encoding standard.
 - **SHA-3 and SHAKE component functions.** National Institute of Standards and Technology (US). SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions. FIPS 202, 2015. [doi:10.6028/NIST.FIPS.202](https://doi.org/10.6028/NIST.FIPS.202). The hash and extendable-output function standard used by these constructions.
@@ -209,3 +208,15 @@ The diagram works a public example of [FIPS 203 §4.3.1, Algorithms 11–12](htt
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [KyberSlash](https://systemslibrarian.github.io/crypto-lab-kyberslash/)
+- [Ciphertext Mirror](https://systemslibrarian.github.io/crypto-lab-ciphertext-mirror/)
+- [Dilithium Reject](https://systemslibrarian.github.io/crypto-lab-dilithium-reject/)
+- [HQC Timing](https://systemslibrarian.github.io/crypto-lab-hqc-timing/)
+- [Broken Trust](https://systemslibrarian.github.io/crypto-lab-broken-trust/)
+
+<!-- END GENERATED RELATED DEMOS -->

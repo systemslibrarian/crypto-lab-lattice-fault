@@ -153,8 +153,13 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Background construction papers and specifications for the components used or compared in this lab.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Single-trace power analysis of the NTT.</strong> Robert Primas, Peter Pessl and Stefan Mangard. Single-Trace Side-Channel Attacks on Masked Lattice-Based Encryption. Cryptographic Hardware and Embedded Systems – CHES 2017, pp. 513–533, 2017. <a href="https://doi.org/10.1007/978-3-319-66787-4_25" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-66787-4_25</a>. Attacks a masked implementation of lattice-based encryption through side-channel leakage of its number theoretic transform in a single trace; it is the real-world basis of Attack 1, whose power traces are simulated.</li>
+      <li><strong>Rejection-sampling fault attack on Dilithium.</strong> Paco Azevedo-Oliveira, Andersson Calle Viera, Benoît Cogliati and Louis Goubin. Finding a Polytope: A Practical Fault Attack Against Dilithium. Public-Key Cryptography – PKC 2025, LNCS 15674, pp. 259–283, 2025. <a href="https://doi.org/10.1007/978-3-031-91820-9_9" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-031-91820-9_9</a>. A fault attack on Dilithium, the scheme standardized as ML-DSA, that targets its rejection sampling to recover the key; it is the real-world basis of Attack 2, whose averaging over unchecked signatures is a simpler analogy rather than the paper&#39;s method.</li>
+      <li><strong>KyberSlash timing attack.</strong> Daniel J. Bernstein, Karthikeyan Bhargavan, Shivam Bhasin, Anupam Chattopadhyay, Tee Kiah Chia, Matthias J. Kannwischer, Franziskus Kiefer, Thales B. Paiva, Prasanna Ravi and Goutam Tamvada. KyberSlash: Exploiting secret-dependent division timings in Kyber implementations. IACR Transactions on Cryptographic Hardware and Embedded Systems, 2025(2), pp. 209–234, 2025. <a href="https://doi.org/10.46586/tches.v2025.i2.209-234" target="_blank" rel="noopener noreferrer">doi:10.46586/tches.v2025.i2.209-234</a>. Presents two timing vulnerabilities from secret-dependent divisions in Kyber implementations, the reference code among them, and recovers secret keys on a Raspberry Pi 2 and an Arm Cortex-M4; Attack 3 models these divisions as step counts.</li>
+      <li><strong>Original loop-abort fault attack.</strong> Thomas Espitau, Pierre-Alain Fouque, Benoît Gérard and Mehdi Tibouchi. Loop-Abort Faults on Lattice-Based Fiat–Shamir and Hash-and-Sign Signatures. Selected Areas in Cryptography – SAC 2016, pp. 140–158, 2017. <a href="https://doi.org/10.1007/978-3-319-69453-5_8" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-69453-5_8</a>. Recovers the signing key of Fiat–Shamir lattice-based signatures with a fault that ends the loop sampling the mask y early, so its remaining coefficients stay zero; it is the fault of Attack 4 and of the Challenge.</li>
+      <li><strong>Loop-abort attack past its countermeasures.</strong> Vincent Quentin Ulitzsch, Soundes Marzougui, Alexis Bagia, Mehdi Tibouchi and Jean-Pierre Seifert. Loop Aborts Strike Back: Defeating Fault Countermeasures in Lattice Signatures with ILP. IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023(4), pp. 367–392, 2023. <a href="https://doi.org/10.46586/tches.v2023.i4.367-392" target="_blank" rel="noopener noreferrer">doi:10.46586/tches.v2023.i4.367-392</a>. Shows that the countermeasures proposed with the loop-abort attack, sampling y in shuffled order or making sure it is not of low degree, are insufficient, and recovers an equivalent key from 5 faulted signatures of a shuffled Dilithium reference implementation on an Arm Cortex-M4; read it with the countermeasure note of Attack 4, which says that neither check proves that nonce expansion completed.</li>
       <li><strong>ML-KEM specification.</strong> National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. <a href="https://doi.org/10.6028/NIST.FIPS.203" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.203</a>. The defining KEM algorithm and encoding standard.</li>
       <li><strong>ML-DSA specification.</strong> National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. <a href="https://doi.org/10.6028/NIST.FIPS.204" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.204</a>. The defining signature algorithm and encoding standard.</li>
       <li><strong>SHA-3 and SHAKE component functions.</strong> National Institute of Standards and Technology (US). SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions. FIPS 202, 2015. <a href="https://doi.org/10.6028/NIST.FIPS.202" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.202</a>. The hash and extendable-output function standard used by these constructions.</li>
@@ -162,15 +167,22 @@
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kyberslash/">KyberSlash</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ciphertext-mirror/">Ciphertext Mirror</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-dilithium-reject/">Dilithium Reject</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-hqc-timing/">HQC Timing</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-broken-trust/">Broken Trust</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <footer class="scripture-footer">
-      <p class="footer-related">Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-kyberslash/" target="_blank" rel="noopener">crypto-lab-kyberslash</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-ciphertext-mirror/" target="_blank" rel="noopener">crypto-lab-ciphertext-mirror</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-dilithium-reject/" target="_blank" rel="noopener">crypto-lab-dilithium-reject</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-hqc-timing/" target="_blank" rel="noopener">crypto-lab-hqc-timing</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-broken-trust/" target="_blank" rel="noopener">crypto-lab-broken-trust</a>
-      </p>
       <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>
     <script type="module" src="/src/main.ts"></script>
