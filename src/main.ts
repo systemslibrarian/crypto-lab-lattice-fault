@@ -42,7 +42,7 @@ const EXHIBITS: readonly { id: string; title: string }[] = [
 ];
 
 app.innerHTML = `
-  <main class="app-shell">
+  <main class="app-shell" id="lesson-content" tabindex="-1">
     <header class="cl-hero">
       <div class="cl-hero-main">
         <h1 class="cl-hero-title">Lattice Fault Lab</h1>
@@ -635,11 +635,11 @@ app.innerHTML = `
     </section>
     </details>
 
-    <section class="exhibit panel" id="attack-5">
+    <section class="exhibit panel" id="attack-5" aria-labelledby="countermeasure-heading" tabindex="-1">
       <div class="exhibit-head">
         <div>
           <p class="kicker">Implementation security</p>
-          <h2>Countermeasure summary</h2>
+          <h2 id="countermeasure-heading">Countermeasure summary</h2>
           <p>Mathematical security and implementation security are separate requirements for deployed PQC.</p>
         </div>
       </div>

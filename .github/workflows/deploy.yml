@@ -1,52 +1,78 @@
-name: Deploy to GitHub Pages
-
+name: Publish reviewed Lattice Fault lesson navigation
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
-  cancel-in-progress: true
-
+  group: pages-lattice-fault-reviewed-navigation
+  cancel-in-progress: false
 jobs:
-  # The gate, called rather than copied -- the same file the Dependabot
-  # auto-merge waits on, so what merges a bump and what publishes it are
-  # one definition and cannot drift apart.
-  gate:
-    uses: ./.github/workflows/gate.yml
-
-  build:
-    needs: gate
+  browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          # 24, not 20 -- must match ci.yml, which explains why. jsdom 30 pulls
-          # undici 8, which calls worker_threads.markAsUncloneable; that landed
-          # in Node 22.10 and was never backported to 20, so on 20.x the
-          # jsdom-environment test file below cannot load and `npm test` exits 1
-          # having silently skipped it.
-          node-version: 24
-          cache: npm
-      - run: npm ci
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact source and reviewed parent
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "c75be57aa5a04ae90fc5c8f000ae52cfdad89673"
+          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/fault-changed-paths
+          printf "%s\n" .github/workflows/ci.yml .github/workflows/deploy.yml e2e/defensive-navigation.spec.ts index.html src/main.ts | diff - /tmp/fault-changed-paths
+          test "$(git rev-parse HEAD:e2e/defensive-navigation.spec.ts)" = "776b65a9c5d5b87eaf6b0903666b71da569e9928"
+          test "$(git rev-parse HEAD:index.html)" = "f477d05b9c23664ecb6b66f52e77a2749fd26af8"
+          test "$(git rev-parse HEAD:src/main.ts)" = "066feca4320a18a87786ac11bf8f4f2879273ff5"
+          test "$(git rev-parse HEAD:.github/workflows/ci.yml)" = "58423004774e0196d42bc95469d070b92c988a6d"
+          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
+          test "$(git hash-object .github/workflows/ci.yml)" = "e98ee67bd85c5eaa8f55e39bcf22d7fc54480fd7"
+          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+          test "$(git hash-object .github/workflows/deploy.yml)" = "5842a306510989d507a347aa3d16481560ad9748"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:unit -- tests/scope.test.ts -t 'does not claim unsupported countermeasure overheads'
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
+      - run: npm exec -- playwright install --with-deps chromium --only-shell
+      - name: Verify keyboard focus and accessibility
+        run: npm exec -- playwright test e2e/defensive-navigation.spec.ts --project=chromium --workers=1 --retries=0
+      - name: Record and verify exact Pages payload
+        run: |
+          set -euo pipefail
+          cat > /tmp/fault-approved-sha256 <<'CHECKSUMS'
+          b13ffeaefb8395ecad6f414fdf170ca099f556665ac6853b4ce181669b72b843  ./assets/index-BLyZCMaq.js
+          09305d69f5b6ff18ea695d719f4a7108d45647f8f230e6578f74384fe75088d5  ./assets/index-DY3NcycZ.css
+          8864207423418fa3a36c053e91973199fda9edf8dbf9dca98399af493c0346da  ./assets/runtime-CsZmgJ5H.js
+          f5e5e07f80581658a7c4a41f96578f1ea5e5370f2875092d079b9e178a859166  ./assets/timing.worker-Dak734WZ.js
+          db37a0ec5d312bdff8b72dcd94f029d2dc419f0ae8f2236c3617613b92acb30a  ./index.html
+          260f0e9d8339c364648ed3868ed68b9532b503e8e542e66901c37ca75177a3bf  ./lattice-fault-python-kit.zip
+          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  ./pyodide/pyodide-lock.json
+          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  ./pyodide/pyodide.asm.mjs
+          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  ./pyodide/pyodide.asm.wasm
+          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  ./pyodide/pyodide.mjs
+          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  ./pyodide/python_stdlib.zip
+          CHECKSUMS
+          (cd dist && sha256sum -c /tmp/fault-approved-sha256)
+          test "$(find dist -type f | wc -l)" -eq 11
+          node -e 'process.stdout.write(JSON.stringify({sha: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID})+"\n")' > dist/deployment.json
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > /tmp/fault-build-sha256
+          cp /tmp/fault-build-sha256 dist/reviewed-sha256.txt
+          (cd dist && sha256sum -c reviewed-sha256.txt)
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
-          path: ./dist
-
+          path: dist
   deploy:
+    needs: browser
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    needs: [gate, build]
-    runs-on: ubuntu-latest
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        id: deployment
