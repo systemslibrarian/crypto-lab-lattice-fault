@@ -118,7 +118,7 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
 ```
 
 - **83 unit tests**, 10 of them for the Challenge.
-- **13 tests for the Python kit**, which has its own separate Python version of the signer and
+- **20 tests for the Python kit**, which has its own separate Python version of the signer and
   the ring arithmetic.
 - **40 browser tests**. They run real Python in the page, and the accessibility gate checks
   the panel after a finished run and after an error.
