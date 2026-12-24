@@ -11,8 +11,6 @@ permissions:
 
 jobs:
   test:
-    # The exact reviewed push is covered by the checksum-verified Pages job.
-    if: github.event_name != 'push' || github.event.before != 'c75be57aa5a04ae90fc5c8f000ae52cfdad89673' || github.event.head_commit.message != 'Move keyboard focus to the Lattice Fault lesson destinations'
     uses: ./.github/workflows/gate.yml
 
   # Dependabot only. Depends on every gate job in this workflow, so a bump can
