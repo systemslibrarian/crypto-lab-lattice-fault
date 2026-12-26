@@ -1,83 +1,52 @@
-name: Publish reviewed Lattice Fault native kit notice
+name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
 concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: false
+  group: pages
+  cancel-in-progress: true
+
 jobs:
+  # The gate, called rather than copied -- the same file the Dependabot
+  # auto-merge waits on, so what merges a bump and what publishes it are
+  # one definition and cannot drift apart.
+  gate:
+    uses: ./.github/workflows/gate.yml
+
   build:
+    needs: gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Validate the reviewed source and keep the standard build checks
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "5087af8c00350a0d2f1d39fe6c09c3c7bd3cabc8"
-          diff -u <(printf '%s\n' .github/workflows/ci.yml .github/workflows/deploy.yml python/README.md python/run_game.py) <(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)
-          sha256sum -c <<'DOCS'
-          0cde63ac40140d4ee4f982d0d2b2856d8f83b836743ddb669c87e0797480892c  python/README.md
-          5fb334bd392fb7e96dc7bd32672a533cfe988759a5d21b0954e85806ab752e9f  .github/workflows/ci.yml
-          e09ec5643947b8b1308b0c7155b8e78bc536f0edf4e6388b800009d97b90bba5  python/run_game.py
-          DOCS
-          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
-          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
+          # 24, not 20 -- must match ci.yml, which explains why. jsdom 30 pulls
+          # undici 8, which calls worker_threads.markAsUncloneable; that landed
+          # in Node 22.10 and was never backported to 20, so on 20.x the
+          # jsdom-environment test file below cannot load and `npm test` exits 1
+          # having silently skipped it.
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Ordinary calculations
-        run: |
-          npm exec -- vitest run tests/random.test.ts tests/scope.test.ts
       - run: npm run build
-      - run: npx playwright install chromium
-      - name: Isolated download notice and scoped accessibility
-        run: npm run test:a11y -- e2e/native-kit-notice.spec.ts
-      - name: Verify the exact distribution
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd dist
-          cat > /tmp/reviewed-lattice-fault-sha256 <<'MANIFEST'
-          09305d69f5b6ff18ea695d719f4a7108d45647f8f230e6578f74384fe75088d5  ./assets/index-DY3NcycZ.css
-          4784ecfb2203253356a3581741f80de940f1aff169c59222d938ebd16d9368bf  ./assets/index-HBWPZn1r.js
-          02e06e5385f7b9ab0f07048ee2a456c8ac5285791c1906bc3ec3978b1cb7c252  ./assets/runtime-BZDYH4oj.js
-          ca8e11a554112c90516a5ddc8ee16e30f6905f2d4dc8d0b417fb53d1c7ab9bdb  ./assets/timing.worker-CXBepMjl.js
-          8613f6e5c0b25d68173b49cd01ed3080a7030f46a0ce174eeee57d3dd9619522  ./index.html
-          fc8ecb1b1cb59ec52c1ec645474a70c912867bd0b20cd90b9d7248dcd8659c7e  ./lattice-fault-python-kit.zip
-          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  ./pyodide/pyodide-lock.json
-          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  ./pyodide/pyodide.asm.mjs
-          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  ./pyodide/pyodide.asm.wasm
-          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  ./pyodide/pyodide.mjs
-          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  ./pyodide/python_stdlib.zip
-          MANIFEST
-          diff -u <(awk '{print $2}' /tmp/reviewed-lattice-fault-sha256 | LC_ALL=C sort) <(find . -type f | LC_ALL=C sort)
-          sha256sum -c /tmp/reviewed-lattice-fault-sha256
-          unzip -p lattice-fault-python-kit.zip lattice-fault-python-kit/README.md | cmp ../python/README.md -
-          unzip -p lattice-fault-python-kit.zip lattice-fault-python-kit/run_game.py | cmp ../python/run_game.py -
-          cp /tmp/reviewed-lattice-fault-sha256 artifact-manifest.sha256
-          printf '{"source_sha":"%s","repository":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: ./dist
+
   deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    needs: [gate, build]
+    runs-on: ubuntu-latest
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        uses: actions/deploy-pages@v5
