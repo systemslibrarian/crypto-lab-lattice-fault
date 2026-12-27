@@ -62,6 +62,8 @@ context and sources, not the simulated attack engine.
 
 ## How to Run Locally
 
+You need Node.js 24 (24.15 or later) or Node.js 22 (22.22.2 or later). The interface tests do not start on Node 20.
+
 ```bash
 git clone https://github.com/systemslibrarian/crypto-lab-lattice-fault
 cd crypto-lab-lattice-fault
@@ -120,7 +122,7 @@ npm run test:challenge-mutations  # proves that the Challenge tests notice a bro
 - **83 unit tests**, 10 of them for the Challenge.
 - **20 tests for the Python kit**, which has its own separate Python version of the signer and
   the ring arithmetic.
-- **40 browser tests**. They run real Python in the page, and the accessibility gate checks
+- **45 browser tests**. They run real Python in the page, and the accessibility gate checks
   the panel after a finished run and after an error.
 - **54 deliberate mistakes** in the rules of the Challenge, applied one at a time. Each one
   changes the production build and makes a named test fail. The measured hashes are in

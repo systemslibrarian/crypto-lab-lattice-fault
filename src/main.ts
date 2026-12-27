@@ -763,19 +763,30 @@ const challengeShell = document.getElementById('challenge');
 if (challengeShell) app.querySelector('main')?.append(challengeShell);
 
 /**
+ * Attacks 2 to 4 are inside closed <details>. Not every browser opens one when a link
+ * leads to its content, so the page opens it.
+ */
+function openSectionAround(target: HTMLElement | null | undefined): void {
+  const section = target?.closest('details');
+  if (section) section.open = true;
+}
+
+/**
  * Underline the strip cell of the exhibit being read: the last exhibit whose top has
  * scrolled above a line near the top of the window, or the first exhibit before that.
  */
 function followStrip(): void {
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip a.exhibit-strip-item'));
   const targets = EXHIBITS.map(({ id }) => document.getElementById(id));
+  links.forEach((link, i) => link.addEventListener('click', () => openSectionAround(targets[i])));
   let queued = false;
   const update = (): void => {
     queued = false;
     const line = Math.max(100, window.innerHeight * 0.3);
     let current = 0;
     targets.forEach((target, i) => {
-      if (target && target.getBoundingClientRect().top <= line) current = i;
+      // An attack in a closed section can have no box. Its top then reads 0, which is not a position.
+      if (target && target.getClientRects().length > 0 && target.getBoundingClientRect().top <= line) current = i;
     });
     links.forEach((link, i) => {
       if (i === current) link.setAttribute('aria-current', 'true');
@@ -2001,7 +2012,11 @@ function mountChallenge(): void {
 
   // A shared link to another exhibit of the strip lands on it now that the page above has its length.
   const exhibit = EXHIBITS.find(({ id }) => id !== 'challenge' && location.hash === `#${id}`);
-  if (exhibit) document.getElementById(exhibit.id)?.scrollIntoView({ block: 'start' });
+  if (exhibit) {
+    const target = document.getElementById(exhibit.id);
+    openSectionAround(target);
+    target?.scrollIntoView({ block: 'start' });
+  }
 }
 
 void firstTraces.finally(mountChallenge);

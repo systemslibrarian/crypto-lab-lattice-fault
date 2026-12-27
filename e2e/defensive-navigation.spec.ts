@@ -31,3 +31,34 @@ for (const [width, fontSize] of [[390, 16], [900, 32]] as const) {
     expect(scan.violations).toEqual([]);
   });
 }
+
+test('an Exhibits link opens the closed section that it leads to', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  const exhibits = page.getByRole('navigation', { name: 'Exhibits', exact: true });
+  const link = exhibits.getByRole('link', { name: 'Fault injection', exact: true });
+  await expect(page.locator('#reveal-2')).not.toHaveAttribute('open');
+  // Chromium opens a closed <details> by itself when a link leads into it. Some browsers do not.
+  // Cancel the browser's own jump once, so that only the page can open the section.
+  await page.evaluate(() => document.addEventListener('click', (event) => event.preventDefault(), { once: true }));
+  await link.click();
+  await expect(page.locator('#reveal-2')).toHaveAttribute('open');
+
+  await link.click();
+  await expect(page).toHaveURL(/#attack-2$/);
+  await expect(page.locator('#attack-2').getByRole('heading', { level: 2 })).toBeInViewport();
+});
+
+test('the Exhibits strip does not mark an attack in a closed section as the current one', async ({ page }) => {
+  await page.goto('./');
+  // Some browsers give the content of a closed <details> no box at all. Do the same here.
+  await page.addStyleTag({ content: 'details.attack-reveal:not([open]) > :not(summary) { display: none !important; }' });
+  await page.evaluate(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.dispatchEvent(new Event('resize'));
+  });
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const current = page.locator('.exhibit-strip a[aria-current="true"]');
+  await expect(current).toHaveCount(1);
+  await expect(current).toHaveAttribute('href', '#attack-1');
+});
